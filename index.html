@@ -11699,7 +11699,7 @@ function touchSlot(){ try{ const id=curSlot(), u=slotUse(), e=u[id]||(u[id]={h:A
 function switchSlot(n){ const cur=curSlot(); if(n===cur){ touchSlot(); return home(); }
   if(cur==='0'&&!knownSlots().length){ try{ localStorage.setItem(SLOT_CUR,n); touchSlot(); }catch(e){} return home(); }      // 처음 친구를 고르는 것이면 지금까지의 기록이 그 친구의 것
   try{ const pack={}; learnerKeys().forEach(k=>{ pack[k]=localStorage.getItem(k); localStorage.removeItem(k); }); if(Object.keys(pack).length) localStorage.setItem(slotKey(cur),JSON.stringify(pack));
-    const nx=J(slotKey(n),{}); Object.entries(nx).forEach(([k,v])=>localStorage.setItem(k,v)); localStorage.removeItem(slotKey(n)); localStorage.setItem(SLOT_CUR,n); touchSlot(); }catch(e){} location.reload(); }
+    const nx=J(slotKey(n),{}); Object.entries(nx).forEach(([k,v])=>localStorage.setItem(k,v)); localStorage.removeItem(slotKey(n)); localStorage.setItem(SLOT_CUR,n); touchSlot(); }catch(e){} try{ sessionStorage.setItem('dotori-picked','1'); }catch(e){} location.reload(); }   /* 방금 고른 것이니 다시 켜질 때 '누가 공부할까요?'는 건너뜀 */
 const slotUsed=n=>n===curSlot()?learnerKeys().length>0:!!localStorage.getItem(slotKey(n));
 // 이 기기에서 쓴 적 있는 친구들을, 지금 시각(앞뒤 한 시간)에 자주 온 순서 → 최근에 온 순서로.
 function knownSlots(){ const u=slotUse(), hr=new Date().getHours(), near=e=>e.h[hr]+.5*(e.h[(hr+23)%24]+e.h[(hr+1)%24]);
@@ -11715,11 +11715,31 @@ function slotPage(ask,pickA){ hush(); app.className='wrap'; const cur=curSlot(),
   app.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{ stamp(); switchSlot(b.dataset.slot); });
   app.querySelectorAll('[data-animal]').forEach(b=>b.onclick=()=>slotPage(ask,+b.dataset.animal));
   const ab=document.getElementById('kt-animals'); if(ab) ab.onclick=()=>slotPage(ask); }
+/* 앱을 켜면 맨 처음: 유튜브 프로필 고르기처럼 "누가 공부할까요?"(교수님 12/01)
+   - 이 기기의 친구들을 큰 얼굴(입은 옷 그대로)로 보여 주고, 누르면 바로 그 친구로 시작.
+   - 맨 끝 "+ 새 친구"는 동물 → 색 고르기(slotPage)로. 친구가 하나도 없으면 바로 동물 고르기. */
+function whoPage(){ hush(); app.className='wrap kt-who-wrap'; const known=knownSlots(), stamp=()=>{ try{ localStorage.setItem(SLOT_AT,String(Date.now())); }catch(e){} };
+  if(!known.length) return curSlot()==='0'?slotPage(false):home();
+  app.innerHTML=`<div class="kt-who"><h1>누가 공부할까요?</h1><div class="kt-who-grid">${known.slice(0,8).map(id=>`<button class="kt-who-b" data-slot="${id}" type="button">${slotFace(id,'kt-who-face')}<b>${slotName(id)}</b></button>`).join('')}<button class="kt-who-b" id="kt-who-new" type="button"><span class="kt-face kt-who-face kt-who-add" aria-hidden="true">+</span><b>새 친구</b></button></div><p class="kt-ex">이름은 적지 않아요. 내 친구가 무엇인지는 나만 기억해요.</p></div>`;
+  app.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{ stamp(); switchSlot(b.dataset.slot); });
+  document.getElementById('kt-who-new').onclick=()=>slotPage(false); }
+{ const st=document.createElement('style'); st.textContent=`
+.kt-who{min-height:calc(100vh - 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 8px;text-align:center}
+.kt-who h1{margin:0;font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(1.6rem,6vw,2.3rem);color:#5A3516}
+.kt-who-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 16px;max-width:620px}
+.kt-who-b{display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;padding:0;border:0;background:none;cursor:pointer;font-family:"Jua",sans-serif;font-size:1rem;color:#7B5632}
+.kt-who-b b{font-weight:400;white-space:nowrap}
+.kt-face.kt-who-face{width:104px;height:104px;border-width:4px;transition:transform .15s,box-shadow .15s}.kt-face.kt-who-face img{height:92px;margin-bottom:-6px}
+.kt-who-b:hover .kt-who-face,.kt-who-b:focus-visible .kt-who-face{transform:scale(1.06);box-shadow:0 0 0 4px #7A4A1E}
+.kt-who-b:focus-visible{outline:none}
+.kt-who-add{display:grid!important;place-items:center;background:#FFF8EC!important;border-style:dashed!important;font-family:"Jua",sans-serif;font-size:3rem;color:#B98B4E;line-height:1}
+.kt-who .kt-ex{margin:0;max-width:340px}
+body:has(#app.kt-who-wrap) #kt-me{display:none}`; document.head.appendChild(st); }
 // 기록 옮기기: 이 기기의 모든 자리 기록을 글자로 꺼내거나 다시 넣는다(브라우저가 저장소를 지웠을 때, 기기를 바꿀 때).
 function exportAll(){ const o={}; try{ Object.keys(localStorage).filter(k=>k.startsWith('dotori-')).forEach(k=>o[k]=localStorage.getItem(k)); }catch(e){} return JSON.stringify(o); }
 function importAll(txt){ let o; try{ o=JSON.parse(txt); }catch(e){ return false; } if(!o||typeof o!=='object') return false; const ks=Object.keys(o).filter(k=>k.startsWith('dotori-')&&typeof o[k]==='string'); if(!ks.length) return false;
   try{ Object.keys(localStorage).filter(k=>k.startsWith('dotori-')).forEach(k=>localStorage.removeItem(k)); ks.forEach(k=>localStorage.setItem(k,o[k])); }catch(e){ return false; } return true; }
-window.KT={slotFace,myBadge:()=>myBadge(),epHoles,nextEp,epPass,kcMean,probePool,probeTops,qInfo,bestQ,slotPage,switchSlot,curSlot,slotName,knownSlots,exportAll,importAll,checkPieces,pieceStage,CPL,CPC,MISC,weakPieces,state,gradePage:g=>gradePage(g),startQuick,startDaily,pref,setPref,rec:(q,g,ok)=>(q&&q._e!=null?recEP:rec)(q,g,ok),factKey,dueFacts,startReview,report,status,epKC,MIS,LADDER,regen,formsOf,startDiag,startFocus,teacherPage,course};
+window.KT={slotFace,whoPage,myBadge:()=>myBadge(),epHoles,nextEp,epPass,kcMean,probePool,probeTops,qInfo,bestQ,slotPage,switchSlot,curSlot,slotName,knownSlots,exportAll,importAll,checkPieces,pieceStage,CPL,CPC,MISC,weakPieces,state,gradePage:g=>gradePage(g),startQuick,startDaily,pref,setPref,rec:(q,g,ok)=>(q&&q._e!=null?recEP:rec)(q,g,ok),factKey,dueFacts,startReview,report,status,epKC,MIS,LADDER,regen,formsOf,startDiag,startFocus,teacherPage,course};
 function myBadge(){ try{ let b=document.getElementById('kt-me'); const id=curSlot();
   if(id==='0'){ if(b) b.remove(); _meEl=null; return; }
   if(!b) b=_meEl; if(!b){ b=document.createElement('button'); b.id='kt-me'; b.type='button'; document.body.appendChild(b); b.onclick=()=>slotPage(false); } _meEl=b;
@@ -11741,8 +11761,8 @@ try{ new MutationObserver(()=>placeBadge()).observe(document.getElementById('app
   if(h.startsWith('#kt-')) history.replaceState(null,'',location.pathname+location.search);
   myBadge();
   try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-  let ask=false; try{ const at=+(localStorage.getItem(SLOT_AT)||0); ask=at>0&&Date.now()-at>2*3600e3&&knownSlots().length>1; }catch(e){}
-  if(h==='#teacher') teacherPage(); else if(ask) slotPage(true); else home(); })();
+  let picked=false; try{ picked=sessionStorage.getItem('dotori-picked')==='1'; sessionStorage.removeItem('dotori-picked'); }catch(e){}
+  if(h==='#teacher') teacherPage(); else if(picked) home(); else { home(); setTimeout(whoPage,0); } })();   /* 옷(acorn.js)이 붙은 뒤에 그리도록 한 박자 늦춤 */   /* 켤 때마다 '누가 공부할까요?'부터(12/01) */
 })();
 
 /* 보기 한 칸 안에서 식·말이 줄바꿈되지 않게 (교수님 11/22: '□ = △ × / 4'처럼 끊기면 안 됨)
@@ -12271,6 +12291,6 @@ pill(); badge();
 
 </script>
 <script>/* gjm */(function(){try{Object.defineProperty(window,"__dotori",{value:Object.freeze({by:decodeURIComponent("%EA%B5%B3%EC%9E%A1%EB%A7%A8"),id:"goodjobMan",license:"CC BY-NC 4.0"}),enumerable:false});}catch(e){}})();</script>
-<script>window.__BUILD="e2e2cb392c";(function(){var shown=0;function chk(){ if(shown||!navigator.onLine) return; fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/window\.__BUILD="(\w+)"/); if(m&&m[1]!==window.__BUILD){ shown=1; var b=document.createElement('button'); b.textContent='새 버전이 나왔어요 · 눌러서 새로 고침'; b.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #7A4A1E;background:#FFE7A8;color:#4A2E14;font:16px Jua,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)'; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); } }).catch(function(){}); } document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk(); }); setInterval(chk,20*60*1000); setTimeout(chk,5000); })();</script>
+<script>window.__BUILD="1f556948e1";(function(){var shown=0;function chk(){ if(shown||!navigator.onLine) return; fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/window\.__BUILD="(\w+)"/); if(m&&m[1]!==window.__BUILD){ shown=1; var b=document.createElement('button'); b.textContent='새 버전이 나왔어요 · 눌러서 새로 고침'; b.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #7A4A1E;background:#FFE7A8;color:#4A2E14;font:16px Jua,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)'; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); } }).catch(function(){}); } document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk(); }); setInterval(chk,20*60*1000); setTimeout(chk,5000); })();</script>
 </body>
 </html>
