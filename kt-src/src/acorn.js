@@ -66,7 +66,7 @@ window.acornDeco=function(id,inner){ try{ if(!inner||id==='0') return inner; ret
 
 /* 처음 화면 맨 위 줄의 도토리 수 */
 function pill(){ const b=document.getElementById('ac-pill'); if(!b) return; const a=load();
-  b.innerHTML=`${ACORN}<b>${a.n}</b>`; b.setAttribute('aria-label',`도토리 ${a.n}개, 내 친구 꾸미기`); b.onclick=shop; }
+  b.innerHTML=`${ACORN}<b>${a.n}</b>`; b.setAttribute('aria-label',`도토리 ${a.n}개, 내 친구 꾸미기`); b.onclick=()=>shop(); }
 window.acornPill=pill;
 /* 내 친구 표시(맨 위)를 입은 옷으로 다시 그린다: 처음 켤 때(이 파일보다 먼저 그려짐)와 옷을 바꿀 때 */
 function badge(){ try{ window.KT&&KT.myBadge&&KT.myBadge(); }catch(e){} }
@@ -80,7 +80,8 @@ function bigFace(w){ const id=curId(); let inner='';
 function preview(it){ const id=curId();
   if(it.slot==='fit') return `<span class="ac-thumb fit"><img src="${outfitSrc(id==='0'?'0-0':id,it.k)}" alt="" loading="lazy"></span>`;
   const cls=it.slot==='bg'?'ac-bg-stars':'ac-ring-'+it.id; return `<span class="ac-thumb"><span class="ac-dot ${cls}"></span></span>`; }
-function shop(msg){ try{ hush(); }catch(e){} app.className='wrap'; const a=today(load()), id=window.KT?KT.curSlot():'0';
+function shop(msg){ if(typeof msg!=='string') msg='';   /* 단추에서 바로 불리면 이벤트가 들어오므로 글자만 받는다 */
+  try{ hush(); }catch(e){} app.className='wrap'; const a=today(load()), id=window.KT?KT.curSlot():'0';
   const card=it=>{ const own=a.own.includes(it.id), on=a.wear[it.slot]===it.id, can=a.n>=it.p;
     const tag=on?'입는 중':own?'입기':`${ACORN}<b>${it.p}</b>`;
     return `<button class="ac-card${own?' own':''}${on?' on':''}${!own&&!can?' far':''}" data-it="${it.id}" type="button">${preview(it)}<span class="ac-nm">${it.name}</span><span class="ac-tag">${tag}</span></button>`; };

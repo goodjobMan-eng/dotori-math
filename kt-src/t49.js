@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
    for(let i=0;i<80;i++) acornEarn(mk(3000),true); o.capped=JSON.parse(localStorage.getItem('dotori-acorn')).dn; /* 기대 50 */
    return o; });
  console.log(r);
- await p.click('#ac-pill'); await p.waitForTimeout(600); await p.screenshot({path:SP+'/shop0.png',fullPage:true});
+ await p.click('#ac-pill'); await p.waitForTimeout(600); console.log('msg',await p.evaluate(()=>document.querySelector('.ac-msg').textContent)); await p.screenshot({path:SP+'/shop0.png',fullPage:true});
  for(const id of ['space','pajama','gold']){ await p.click(`[data-it="${id}"]`); await p.waitForTimeout(200); }
  const st=await p.evaluate(()=>JSON.parse(localStorage.getItem('dotori-acorn'))); console.log('own',st.own,'wear',st.wear,'n',st.n);   /* 50-40=10 → 잠옷 10 → 0, 금테 못 삼 */
  await p.waitForTimeout(500); await p.screenshot({path:SP+'/shop1.png',fullPage:true});
