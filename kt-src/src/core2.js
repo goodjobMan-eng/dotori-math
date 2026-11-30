@@ -308,7 +308,7 @@ body{background-image:none}body:before{background:#FFF7EC var(--kt-grain)!import
 #kt-me.inrow+.speak,#kt-me.inrow+#speak{margin-left:6px}
 #kt-me.face{padding:3px;gap:0}#kt-me.face b{display:none}#kt-me.face .kt-face.tiny{width:34px;height:34px;margin:0}#kt-me.face .kt-face.tiny img{height:30px}
 @media print{#kt-me{display:none}}
-.kt-face{display:grid;place-items:end center;width:72px;height:72px;border-radius:46% 54% 50% 50%/52% 48% 52% 48%;background:var(--fc);border:3px solid #7A4A1E;overflow:hidden}.kt-face img{height:62px;margin-bottom:-4px}.kt-faces.small .kt-face{width:60px;height:60px}.kt-faces.small .kt-face img{height:52px}.kt-face.tiny{display:inline-grid;width:26px;height:26px;border-width:2px;vertical-align:-7px;margin-right:4px}.kt-face.tiny img{height:22px;margin-bottom:-2px}
+.kt-face{display:grid;place-items:end center;width:72px;height:72px;border-radius:46% 54% 50% 50%/52% 48% 52% 48%;background:var(--fc);border:3px solid #7A4A1E;overflow:hidden}.kt-face img{height:62px;margin-bottom:-4px}.kt-faces.small .kt-face{width:60px;height:60px}.kt-faces.small .kt-face img{height:52px}.kt-face.tiny{display:inline-grid;width:38px;height:38px;border-width:2px;vertical-align:-12px;margin-right:4px}.kt-face.tiny img{height:34px;margin-bottom:-3px}
 .kt-hometop{position:sticky;top:0;z-index:50;justify-content:flex-end;margin:-6px -4px 8px;padding:calc(6px + env(safe-area-inset-top)) 4px 6px;background:#FFF7EC}
 .kt-hometop #kt-me.inrow{margin-left:8px}.kt-gear{order:-1;margin-left:auto;padding:6px 14px;border:2px solid #7A4A1E;border-radius:999px;background:#FFF8EC;font-family:"Jua",sans-serif;font-size:1rem;color:#5A3516;cursor:pointer}
 .kt-main{margin:40px 0 12px}.kt-mode.kt-big{width:100%;min-height:132px}.kt-mode.kt-big b{font-size:clamp(1.7rem,7vw,2.2rem)}.kt-mode.kt-big .who{height:84px;top:-46px;right:8%}
@@ -396,7 +396,7 @@ const learnerKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith('dotori-'
 const slotUse=()=>J(SLOT_USE,{});
 function touchSlot(){ try{ const id=curSlot(), u=slotUse(), e=u[id]||(u[id]={h:Array(24).fill(0),at:0}), now=new Date(); if(Date.now()-e.at>20*60e3) e.h[now.getHours()]++; e.at=Date.now(); W(SLOT_USE,u); localStorage.setItem(SLOT_AT,String(Date.now())); }catch(e){} }
 function switchSlot(n){ const cur=curSlot(); if(n===cur){ touchSlot(); return home(); }
-  if(cur==='0'&&!knownSlots().length){ try{ localStorage.setItem(SLOT_CUR,n); touchSlot(); }catch(e){} return home(); }      // 처음 친구를 고르는 것이면 지금까지의 기록이 그 친구의 것
+  if(cur==='0'&&!knownSlots().length){ try{ localStorage.setItem(SLOT_CUR,n); touchSlot(); }catch(e){} myBadge(); return home(); }   /* 처음 고른 친구도 바로 맨 위에 보이게(12/01) */      // 처음 친구를 고르는 것이면 지금까지의 기록이 그 친구의 것
   try{ const pack={}; learnerKeys().forEach(k=>{ pack[k]=localStorage.getItem(k); localStorage.removeItem(k); }); if(Object.keys(pack).length) localStorage.setItem(slotKey(cur),JSON.stringify(pack));
     const nx=J(slotKey(n),{}); Object.entries(nx).forEach(([k,v])=>localStorage.setItem(k,v)); localStorage.removeItem(slotKey(n)); localStorage.setItem(SLOT_CUR,n); touchSlot(); }catch(e){} try{ sessionStorage.setItem('dotori-picked','1'); }catch(e){} location.reload(); }   /* 방금 고른 것이니 다시 켜질 때 '누가 공부할까요?'는 건너뜀 */
 const slotUsed=n=>n===curSlot()?learnerKeys().length>0:!!localStorage.getItem(slotKey(n));
