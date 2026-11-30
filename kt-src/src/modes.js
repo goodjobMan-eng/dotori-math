@@ -15,7 +15,7 @@ const dstr=t=>{ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMo
 function ptr(){ const p=pref(); if(p.d12!=null) return Math.max(0,Math.min(EPO.length-1,p.d12)); const best=load(); let i=EPO.findIndex(e=>best['EP'+e]==null); if(i<0) i=EPO.length-1; setPref({d12:i}); return i; }
 
 // 틀린 문제는 세트가 끝날 때 돌아볼 수 있게 모아 둔다. 도움말은 '틀린 이유 보기'를 켰을 때만 띄운다.
-function afterRec(q,given,ok,m){ if(ok) return; const tip=m&&MIS[m]?MIS[m][1]:'';
+function afterRec(q,given,ok,m){ try{ window.acornEarn&&window.acornEarn(q,ok); }catch(e){} if(ok) return; const tip=m&&MIS[m]?MIS[m][1]:'';
   if(S&&S.acts){ (S._wrong=S._wrong||[]).push({q:plain(q.q).slice(0,70),g:clean(given),a:plain(q.ansText!=null&&q.ansText!==''?q.ansText:q.ans).slice(0,40),tip}); }
   if(tip&&pref().why){ q._tip=tip; q.hint1=tip; } }
 
@@ -141,7 +141,7 @@ function bindModes(){ const on=(id,f)=>{ const b=document.getElementById(id); if
   on('kt-quick',startQuick); on('kt-daily',startDaily); on('kt-diag',startDiag); on('kt-hard',hardPage); homeTop(); }
 /* 처음 화면 맨 위 줄: 스크롤해도 붙어 있고, 오른쪽에 '설정'과 내 친구(placeBadge가 이 줄 끝에 넣음) */
 function homeTop(){ const root=document.getElementById('app'); if(!root||root.querySelector('.kt-hometop')) return;
-  root.insertAdjacentHTML('afterbegin','<div class="top kt-hometop"><button class="kt-gear" id="kt-set" type="button">설정</button></div>');
+  root.insertAdjacentHTML('afterbegin','<div class="top kt-hometop"><button class="ac-pill" id="ac-pill" type="button"></button><button class="kt-gear" id="kt-set" type="button">설정</button></div>'); try{ window.acornPill&&window.acornPill(); }catch(e){}
   document.getElementById('kt-set').onclick=setPage; setTimeout(()=>{ const t=root.querySelector('.kt-hometop'); if(t&&root.firstElementChild!==t) root.prepend(t); try{ placeBadge(); }catch(e){} }); }
 function setPage(){ hush(); app.className='wrap'; const P=pref();
   const row=(t,c)=>`<div class="kt-setrow"><span>${t}</span><div>${c}</div></div>`;

@@ -391,7 +391,7 @@ const ANIMALS=[['다람쥐','도토'],['청설모','청이'],['판다','대롱�
 const COLORS=[['빨간','#E4604E'],['주황','#EE9A3A'],['노란','#F2C94C'],['초록','#6BAF5B'],['파란','#4F8FD9'],['보라','#9A77CF'],['분홍','#EE8FB5'],['하늘색','#7CC6E8']];
 const curSlot=()=>{ try{ const v=localStorage.getItem(SLOT_CUR)||'0'; return /^\d+-\d+$/.test(v)?v:'0'; }catch(e){ return '0'; } };       // '동물번호-색번호', 고르지 않았으면 '0'
 const slotName=id=>{ if(id==='0') return ''; const [a,c]=id.split('-').map(Number); return ANIMALS[a]&&COLORS[c]?`${COLORS[c][0]} ${ANIMALS[a][0]}`:''; };
-const slotFace=(id,cls)=>{ if(id==='0') return ''; const [a,c]=id.split('-').map(Number); if(!ANIMALS[a]||!COLORS[c]) return ''; return `<span class="kt-face ${cls||''}" style="--fc:${COLORS[c][1]}"><img src="${JU[ANIMALS[a][1]]['기본']}" alt=""></span>`; };
+const slotFace=(id,cls,raw)=>{ if(id==='0') return ''; const [a,c]=id.split('-').map(Number); if(!ANIMALS[a]||!COLORS[c]) return ''; const f=`<span class="kt-face ${cls||''}" style="--fc:${COLORS[c][1]}"><img src="${JU[ANIMALS[a][1]]['기본']}" alt=""></span>`; return (!raw&&window.acornDeco)?window.acornDeco(id,f,cls):f; };   /* 도토리로 산 꾸미기를 입힌다(acorn.js, 12/01) */
 const learnerKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith('dotori-')&&!k.startsWith('dotori-slot-')&&k!==CK&&k!=='dotori-input');
 const slotUse=()=>J(SLOT_USE,{});
 function touchSlot(){ try{ const id=curSlot(), u=slotUse(), e=u[id]||(u[id]={h:Array(24).fill(0),at:0}), now=new Date(); if(Date.now()-e.at>20*60e3) e.h[now.getHours()]++; e.at=Date.now(); W(SLOT_USE,u); localStorage.setItem(SLOT_AT,String(Date.now())); }catch(e){} }
@@ -418,7 +418,7 @@ function slotPage(ask,pickA){ hush(); app.className='wrap'; const cur=curSlot(),
 function exportAll(){ const o={}; try{ Object.keys(localStorage).filter(k=>k.startsWith('dotori-')).forEach(k=>o[k]=localStorage.getItem(k)); }catch(e){} return JSON.stringify(o); }
 function importAll(txt){ let o; try{ o=JSON.parse(txt); }catch(e){ return false; } if(!o||typeof o!=='object') return false; const ks=Object.keys(o).filter(k=>k.startsWith('dotori-')&&typeof o[k]==='string'); if(!ks.length) return false;
   try{ Object.keys(localStorage).filter(k=>k.startsWith('dotori-')).forEach(k=>localStorage.removeItem(k)); ks.forEach(k=>localStorage.setItem(k,o[k])); }catch(e){ return false; } return true; }
-window.KT={epHoles,nextEp,epPass,kcMean,probePool,probeTops,qInfo,bestQ,slotPage,switchSlot,curSlot,slotName,knownSlots,exportAll,importAll,checkPieces,pieceStage,CPL,CPC,MISC,weakPieces,state,gradePage:g=>gradePage(g),startQuick,startDaily,pref,setPref,rec:(q,g,ok)=>(q&&q._e!=null?recEP:rec)(q,g,ok),factKey,dueFacts,startReview,report,status,epKC,MIS,LADDER,regen,formsOf,startDiag,startFocus,teacherPage,course};
+window.KT={slotFace,myBadge:()=>myBadge(),epHoles,nextEp,epPass,kcMean,probePool,probeTops,qInfo,bestQ,slotPage,switchSlot,curSlot,slotName,knownSlots,exportAll,importAll,checkPieces,pieceStage,CPL,CPC,MISC,weakPieces,state,gradePage:g=>gradePage(g),startQuick,startDaily,pref,setPref,rec:(q,g,ok)=>(q&&q._e!=null?recEP:rec)(q,g,ok),factKey,dueFacts,startReview,report,status,epKC,MIS,LADDER,regen,formsOf,startDiag,startFocus,teacherPage,course};
 function myBadge(){ try{ let b=document.getElementById('kt-me'); const id=curSlot();
   if(id==='0'){ if(b) b.remove(); _meEl=null; return; }
   if(!b) b=_meEl; if(!b){ b=document.createElement('button'); b.id='kt-me'; b.type='button'; document.body.appendChild(b); b.onclick=()=>slotPage(false); } _meEl=b;
@@ -431,7 +431,9 @@ function placeBadge(){ const b=document.getElementById('kt-me')||_meEl; if(!b) r
   if(top){ const sp=top.querySelector('#speak,.speak'); b.classList.add('inrow'); b.classList.toggle('face',!!sp); if(sp){ if(b.nextSibling!==sp||b.parentNode!==top) top.insertBefore(b,sp); } else if(b.parentNode!==top||top.lastElementChild!==b) top.appendChild(b); }
   else { b.classList.remove('inrow','face'); if(b.parentNode!==document.body) document.body.appendChild(b); }
   /* 맨 위 줄의 제목(예: '선생님용')이 잘리면 이름은 빼고 얼굴만 */
-  if(top&&!b.classList.contains('face')){ const cr=top.querySelector('.crumb'); if(cr&&cr.scrollWidth>cr.clientWidth+1) b.classList.add('face'); } }
+  if(top&&!b.classList.contains('face')){ const cr=top.querySelector('.crumb'); if(cr&&cr.scrollWidth>cr.clientWidth+1) b.classList.add('face'); }
+  /* 처음 화면 맨 위 줄이 좁으면(도토리 수·기기에 저장·설정과 함께, 12/01) 이름은 빼고 얼굴만 */
+  if(top&&!b.classList.contains('face')&&top.classList.contains('kt-hometop')){ const w=[...top.children].reduce((t,e)=>t+e.offsetWidth+10,0); if(w>top.clientWidth) b.classList.add('face'); } }
 try{ new MutationObserver(()=>placeBadge()).observe(document.getElementById('app'),{childList:true}); }catch(e){}
 (function boot(){ const h=location.hash; const c=cfg();
   if(h==='#kt-share-on'){ c.share=true; did(); setCfg(c); } else if(h==='#kt-share-off'){ c.share=false; W(QK,[]); setCfg(c); } else if(h==='#kt-reset'){ try{ localStorage.removeItem(DK); }catch(e){} did(); }
