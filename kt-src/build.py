@@ -112,7 +112,7 @@ sub("[`${a}%`,'D6-03']]); });", "[`${a}%`,'D6-03']], [`${100-b}%`]); });", 1)
 sub("[[`${2*(a+b)} cm²`,'G5-01'],[`${a+b} cm²`,'G5-01']]); },", "[[`${2*(a+b)} cm²`,'G5-01'],[`${a+b} cm²`,'G5-01']], [`${a*b+a} cm²`]); },", 1)
 
 
-out = '\n'.join(lines) + open('src/bank2.js', encoding='utf-8').read() + open('src/mis.js', encoding='utf-8').read() + open('src/tags3.js', encoding='utf-8').read() + open('src/len2.js', encoding='utf-8').read() + open('src/seq3.js', encoding='utf-8').read() + open('src/pwa.js', encoding='utf-8').read() + open('src/basic.js', encoding='utf-8').read() + open('src/kfix.js', encoding='utf-8').read() + open('src/manip2.js', encoding='utf-8').read() + open('src/cpiece.js', encoding='utf-8').read() + open('src/assets2.js', encoding='utf-8').read() + open('src/core2.js', encoding='utf-8').read().replace('/*__FACTS__*/', open('src/facts.js', encoding='utf-8').read()).replace('/*__MODES__*/', open('src/modes.js', encoding='utf-8').read() + open('src/coach.js', encoding='utf-8').read()) + open('src/cards.js', encoding='utf-8').read() + open('src/acorn.js', encoding='utf-8').read()
+out = '\n'.join(lines) + open('src/bank2.js', encoding='utf-8').read() + open('src/mis.js', encoding='utf-8').read() + open('src/tags3.js', encoding='utf-8').read() + open('src/len2.js', encoding='utf-8').read() + open('src/seq3.js', encoding='utf-8').read() + open('src/pwa.js', encoding='utf-8').read() + open('src/basic.js', encoding='utf-8').read() + open('src/kfix.js', encoding='utf-8').read() + open('src/manip2.js', encoding='utf-8').read() + open('src/manip3.js', encoding='utf-8').read() + open('src/cpiece.js', encoding='utf-8').read() + open('src/assets2.js', encoding='utf-8').read() + open('src/core2.js', encoding='utf-8').read().replace('/*__FACTS__*/', open('src/facts.js', encoding='utf-8').read()).replace('/*__MODES__*/', open('src/modes.js', encoding='utf-8').read() + open('src/coach.js', encoding='utf-8').read()) + open('src/cards.js', encoding='utf-8').read() + open('src/acorn.js', encoding='utf-8').read()
 open('kt.js', 'w', encoding='utf-8').write(out)
 
 h = open('/tmp/dotori-math/index.html', encoding='utf-8').read()
@@ -445,9 +445,10 @@ if '32:["S_carry"]' not in h: h=h.replace(_t, _t+'32:["S_carry"], ', 1)
 # 영상 연결 바로잡기(11/24): 대본은 S5-04 = 내가 만든 규칙(1-2), S5-05 = 덧셈표·곱셈표(2-2)로 번호를 바꿨지만 앱 편 번호는 옛 번호 → 영상 주소를 내용에 맞게 맞바꿈
 import re as _re2
 _m=_re2.search(r'const VIDEOS36=(\{.*?\});', h); _v=_json.loads(_m.group(1))
-if 'RyP8zeoApuw' in _v.get('S5-04','') and '28yKwMZ4V7w' in _v.get('S5-05',''):   # RyP8… = 「내가 만든 규칙」, 28yK… = 「덧셈표·곱셈표의 비밀」 (유튜브 제목으로 확인)
+if True:   # 12/02: 0.9배속 새 영상(주소가 바뀜)도 대본 번호로 들어오므로 늘 맞바꾼다 —   # RyP8… = 「내가 만든 규칙」, 28yK… = 「덧셈표·곱셈표의 비밀」 (유튜브 제목으로 확인)
     _v['S5-04'],_v['S5-05']=_v['S5-05'],_v['S5-04']; h=h[:_m.start(1)]+_json.dumps(_v,ensure_ascii=False,separators=(',',':'))+h[_m.end(1):]
-assert '28yKwMZ4V7w' in _json.loads(_re2.search(r'const VIDEOS36=(\{.*?\});', h).group(1))['S5-04']
+_v2=_json.loads(_re2.search(r'const VIDEOS36=(\{.*?\});', h).group(1))
+if '28yKwMZ4V7w' in str(_v2) or 'RyP8zeoApuw' in str(_v2): assert '28yKwMZ4V7w' in _v2['S5-04']   # 12/02: 0.9배속 새 영상으로 바뀐 뒤에는 옛 주소가 없으므로 맞바꿈 검사를 건너뜀
 _nl = [l for l in h.split('\n') if 'class="nolink"' in l and 'if(!id)' in l]; assert len(_nl) == 1
 h = h.replace(_nl[0], _vp['nolink'])
 # 묶음으로 분수 나타내기(교수님 11/23: 2분의 1이라고 썼는데 틀렸다고 나옴 — 4분의 2와 크기가 같으니 틀렸다고 하면 안 됨)
