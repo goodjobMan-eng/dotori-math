@@ -12,7 +12,7 @@ const bandName=b=>!b?'내용 고르기':pref().gr?b+'학년':(OLD_BAND[b]||b+'�
 const EPO=[1,2,3].flatMap(c=>EP_ORDER[c]);
 const G2I=EP_ORDER[1].length+EP_ORDER[2].length;   /* 2학년 내용(3장)이 시작하는 자리 */
 const dstr=t=>{ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-function ptr(){ const p=pref(); if(p.d12!=null) return Math.max(0,Math.min(EPO.length-1,p.d12)); const best=load(); let i=EPO.findIndex(e=>best['EP'+e]==null); if(i<0) i=EPO.length-1; setPref({d12:i}); return i; }
+function ptr(){ const p=pref(); if(p.d12!=null&&!p.d12v){ const i=p.d12<17?p.d12:p.d12<25?p.d12+1:p.d12+2; setPref({d12v:2,d12:i}); return Math.max(0,Math.min(EPO.length-1,i)); } /* 12/02: 1~2학년 길에 EP52(17편 뒤)·EP53(25편 뒤)이 끼어 옛 자리 번호를 옮김 */ if(p.d12!=null) return Math.max(0,Math.min(EPO.length-1,p.d12)); const best=load(); let i=EPO.findIndex(e=>best['EP'+e]==null); if(i<0) i=EPO.length-1; setPref({d12v:2,d12:i}); return i; }
 
 // 틀린 문제는 세트가 끝날 때 돌아볼 수 있게 모아 둔다. 도움말은 '틀린 이유 보기'를 켰을 때만 띄운다.
 function afterRec(q,given,ok,m){ try{ window.acornEarn&&window.acornEarn(q,ok); }catch(e){} if(ok) return; const tip=m&&MIS[m]?MIS[m][1]:'';
@@ -104,7 +104,7 @@ function flowActs(B,ep,room,st){ if(room<=0) return; const F=G36[ep]||[]; const 
     if(n<want[s]){ for(const i of shuffle(by[s].slice())){ if(n>=want[s]) break; for(let t=0;t<4&&n<want[s];t++){ try{ const q=F[i](); if(q&&!q.manip&&!q.onMount&&window.ktStage(q)===s){ q._ti=i; if(put(q,s)) n++; } }catch(e){ break; } } } } } }
 function finishDaily(S0){ const st=state(), t=dstr(Date.now());
   if(!st.daily||st.daily.d!==t){ st.streak=(st.daily&&st.daily.d===dstr(Date.now()-864e5))?(st.streak||0)+1:1; st.daily={d:t}; W(SK,st); }
-  if(pref().band<3){ const idx=S0.acts.map((a,k)=>a.q&&a.q._new?k:-1).filter(k=>k>=0); if(idx.length>=3){ const acc=idx.filter(k=>S0.results[k]).length/idx.length; const i=ptr(); { const P0=pref(), top=(P0.cap&&P0.gr&&P0.band===1)?G2I-1:EPO.length-1; /* 1학년으로 고르고 '높은 학년 막기'면 2학년 내용으로 넘어가지 않음 */ setPref({d12:Math.max(0,Math.min(top,i+(acc>=.8?1:acc<.5?-1:0)))}); if(P0.gr&&P0.band===1&&!P0.cap&&i+1>=G2I&&acc>=.8) setPref({band:2}); }
+  if(pref().band<3){ const idx=S0.acts.map((a,k)=>a.q&&a.q._new?k:-1).filter(k=>k>=0); if(idx.length>=3){ const acc=idx.filter(k=>S0.results[k]).length/idx.length; const i=ptr(); { const P0=pref(), top=(P0.cap&&P0.gr&&P0.band===1)?G2I-1:EPO.length-1; /* 1학년으로 고르고 '높은 학년 막기'면 2학년 내용으로 넘어가지 않음 */ setPref({d12v:2,d12:Math.max(0,Math.min(top,i+(acc>=.8?1:acc<.5?-1:0)))}); if(P0.gr&&P0.band===1&&!P0.cap&&i+1>=G2I&&acc>=.8) setPref({band:2}); }
       /* 1~2학년 마지막 편까지 통과하면 3~4학년 내용으로 넘어간다 */
       if(i>=EPO.length-1&&acc>=.8&&!pref().cap){ setPref({band:3}); const s2=state(); Object.values(LADDER).flat().forEach(k=>{ if(+k[2]<3) s2.est[k]=1; }); W(SK,s2); } } } }
 
@@ -126,7 +126,7 @@ function bandPage(next){ hush(); app.className='wrap';
     <div class="stage"><div style="font-family:Jua;font-size:1.25rem;margin-bottom:12px">풀고 싶은 학년을 골라요. 나중에 바꿀 수 있어요.</div>
     <div class="kt-modes" style="grid-template-columns:1fr 1fr">${BANDS.map(([b,n])=>`<button class="kt-mode kt-band" data-band="${b}"><b>${n}</b></button>`).join('')}</div></div>`;
   document.getElementById('back').onclick=home;
-  app.querySelectorAll('[data-band]').forEach(x=>x.onclick=()=>{ const b=+x.dataset.band; setPref({band:b,gr:1}); if(b===2){ if(ptr()<G2I) setPref({d12:G2I}); } else if(b===1){ if(ptr()>=G2I) setPref({d12:0}); }
+  app.querySelectorAll('[data-band]').forEach(x=>x.onclick=()=>{ const b=+x.dataset.band; setPref({band:b,gr:1}); if(b===2){ if(ptr()<G2I) setPref({d12v:2,d12:G2I}); } else if(b===1){ if(ptr()>=G2I) setPref({d12v:2,d12:0}); }
     if(b>=3){ const st=state(); Object.values(LADDER).flat().forEach(k=>{ if(+k[2]<b) st.est[k]=1; else if(st.kc[k]==null) delete st.est[k]; }); W(SK,st); }
     (next||home)(); }); }
 

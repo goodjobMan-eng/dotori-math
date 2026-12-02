@@ -551,6 +551,23 @@ import hashlib as _hl
 _bid = _hl.sha1(h.encode('utf-8')).hexdigest()[:10]
 h = h.replace("</body>", r"""<script>window.__BUILD="%s";(function(){var shown=0;function chk(){ if(shown||!navigator.onLine) return; fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/window\.__BUILD="(\w+)"/); if(m&&m[1]!==window.__BUILD){ shown=1; var b=document.createElement('button'); b.textContent='새 버전이 나왔어요 · 눌러서 새로 고침'; b.style.cssText='position:fixed;top:8px;left:50%%;transform:translateX(-50%%);z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #7A4A1E;background:#FFE7A8;color:#4A2E14;font:16px Jua,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)'; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); } }).catch(function(){}); } document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk(); }); setInterval(chk,20*60*1000); setTimeout(chk,5000); })();</script>
 </body>""" % _bid, 1)
+# 12/02 새 편(교수님 대본 claude/34 빈칸 표): 1~2학년 EP52 짝수와 홀수(17편 뒤), EP53 바꾸어 더해도 같아요(25편 뒤). 영상은 videos_patch season1 52·53.
+_T52 = """T.evenOdd=()=>{ const n=rnd(2,10), odd=n%2===1; return P(pick(['halmi','doto','rami']),`도토리 ${n}개는 짝수일까요, 홀수일까요?`,`도토리 ${GAE(n)}. 둘씩 짝을 지으면 남는 게 있을까요? 짝수일까요, 홀수일까요?`,acorns(n,{notap:true}),odd?'홀수':'짝수',shuffle(['짝수','홀수']),{hint:'둘씩 짝 지어 하나 남으면 홀수',text:true}); };
+T.evenOddBig=()=>{ const n=rnd(11,30), odd=n%2===1; return P(pick(['halmi','rami']),`${n}${pt(n,'은','는')} 짝수일까요, 홀수일까요?`,`${sn(n)} 짝수일까요, 홀수일까요?`,eq(`${n}`,true),odd?'홀수':'짝수',shuffle(['짝수','홀수']),{hint:'일의 자리가 0, 2, 4, 6, 8이면 짝수',text:true}); };
+T.swapAdd=()=>{ const a=rnd(1,4), b=rnd(6,9); if(rnd(0,1)===0) return P('rami',`${a} + ${b} = ${b} + □`,`${sino(a)} 더하기 ${sino(b)}. 두 수의 자리를 바꾸면 ${sino(b)} 더하기 몇일까요?`,acRows(noTap(acorns(a)),'+',noTap(acorns(b)))+eq(`${a} + ${b} = ${b} + □`,true),a,numOpts(a,0,9),{hint:'바꾸어 더해도 같아요'}); return P('doto',`${a} + ${b} = ?`,`${sino(a)} 더하기 ${sino(b)} 얼마일까요? 큰 수부터 이어 세어 봐요.`,acRows(noTap(acorns(a)),'+',noTap(acorns(b)))+eq(`${a} + ${b} = □`,true),a+b,numOpts(a+b,0,18),{hint:'큰 수부터 이어 세기'}); };
+"""
+for _a,_b in [
+  ("51:['1단과 0의 곱','1과 0의 곱'],\n};", "51:['1단과 0의 곱','1과 0의 곱'],52:['짝수와 홀수','짝수·홀수'],53:['바꾸어 더해도 같아요','덧셈의 교환'],\n};"),
+  ("const chapterOf = ep => ep<=17?1:ep<=34?2:3;", "const chapterOf = ep => ep===52?1:ep===53?2:ep<=17?1:ep<=34?2:3;"),
+  ("const EP_ORDER = {1:[...Array(17)].map((_,i)=>i+1), 2:[...Array(17)].map((_,i)=>i+18),", "const EP_ORDER = {1:[...[...Array(17)].map((_,i)=>i+1),52], 2:[18,19,20,21,22,23,24,25,53,26,27,28,29,30,31,32,33,34],"),
+  ("const [lo,hi]=CHAPTERS[c].eps; let done=0; for(let e=lo;e<=hi;e++) if(best['EP'+e]!=null) done++;", "let done=0; for(const e of EP_ORDER[c]) if(best['EP'+e]!=null) done++;"),
+  ("에피소드 ${done}/17 완료", "에피소드 ${done}/${EP_ORDER[c].length} 완료"),
+  ("const G = {\n", _T52+"const G = {\n"),
+  (" 51:[...N(5,T.one)", " 52:[...N(6,T.evenOdd),...N(4,T.evenOddBig)],\n 53:[...N(6,T.swapAdd),...N(4,T.addEq(1,4,6,9,13))],\n 51:[...N(5,T.one)"),
+]:
+    assert h.count(_a)==1, (_a, h.count(_a)); h = h.replace(_a,_b)
+_a="const [lo,hi]=CHAPTERS[ch].eps; const fs=[]; for(let e=lo;e<=hi;e++) fs.push(...G[e]);"
+assert h.count(_a)==2, h.count(_a); h=h.replace(_a,"const fs=[]; for(const e of EP_ORDER[ch]) fs.push(...G[e]);")
 open('out/index.html', 'w', encoding='utf-8').write(h)
 print('built', len(out))
 

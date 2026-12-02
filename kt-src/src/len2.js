@@ -139,3 +139,17 @@ function drawLineManip(L,dot){ const u=26, N=10, W=u*(N+4); let rx=0.5, endI=nul
     mcode:()=>{ if(endI==null) return null; if(Math.abs(R()-dotX)>0.01){ if(Math.abs(R()-8-dotX)<u*0.3) return 'G2-18'; if(endI===L) return 'G2-08'; } if(endI===L+1||Math.abs(lenNow()-(L+1))<0.01) return 'G2-09'; return null; },
     reveal(){ rx=dot; endI=L; const r=document.getElementById('manip'); if(r) upd(r); } }; }
 ADD('S6-15', ()=>{ const L=rnd(3,6), dot=rndPick(2.5,3,3.5); return MQ(`자를 사용하여 점 ㄱ에서 시작하는 길이가 ${L} cm인 선을 그어 보세요.`,'자의 눈금 0을 점 ㄱ에 맞추고, 눈금 '+L+'까지 선을 그어요.',drawLineManip(L,dot),`${L} cm인 선`); });
+
+/* 새 편 S6-82 「색칠한 부분의 넓이」(5-1 다각형의 둘레와 넓이, 12/02): 사다리꼴 넓이(S6-73) 다음, 원주(S6-74) 앞. 전체 − 빈 부분, 겹친 칸은 한 번만 빼기, 길을 가장자리로 밀어 직사각형 하나로 */
+EPS36['S6-82']=['색칠한 부분의 넓이','전체 − 빈 부분']; G36['S6-82']=G36['S6-82']||[];
+{ const u=UNITS36.find(u=>u.title==='5-1 다각형의 둘레와 넓이'); if(u&&!u.eps.includes('S6-82')){ const k=u.eps.indexOf('S6-73'); if(k>=0) u.eps.splice(k+1,0,'S6-82'); else u.eps.push('S6-82'); } }
+try{ if(typeof TIP_EP!=='undefined') TIP_EP['S6-82']='색칠한 부분의 넓이 = 전체 넓이 − 빈 부분의 넓이. 두 길이 겹친 칸은 한 번만 빼요.'; }catch(e){}
+/* S6-82: 가운데 연못을 뺀 넓이 */
+ADD('S6-82', ()=>{ const W=rnd(5,9), H=rnd(4,7), pw=rnd(1,Math.min(3,W-2)), ph=rnd(1,Math.min(2,H-2));
+  return WN(`가로 ${W} m, 세로 ${H} m인 직사각형 꽃밭 가운데에 가로 ${pw} m, 세로 ${ph} m인 연못이 있어요. 연못을 뺀 꽃밭의 넓이는 몇 m²일까요?`,'',W*H-pw*ph,'','m²'); });
+/* S6-82: 폭 1 m 길 두 개(열십자) — 길의 넓이(겹친 칸은 한 번만) */
+ADD('S6-82', ()=>{ const W=rnd(6,12), H=rnd(5,10);
+  return WN(`가로 ${W} m, 세로 ${H} m인 꽃밭에 폭 1 m인 길을 가로로 하나, 세로로 하나 냈어요. 두 길은 가운데에서 겹쳐요. 두 길의 넓이는 모두 몇 m²일까요?`,'',W+H-1,'','m²'); });
+/* S6-82: 길을 뺀 꽃밭의 넓이(길을 가장자리로 밀면 직사각형 하나) */
+ADD('S6-82', ()=>{ const W=rnd(6,12), H=rnd(5,10);
+  return WN(`가로 ${W} m, 세로 ${H} m인 꽃밭에 폭 1 m인 길이 열십자로 나 있어요. 길을 뺀 꽃밭의 넓이는 몇 m²일까요?`,'',(W-1)*(H-1),'','m²'); });
