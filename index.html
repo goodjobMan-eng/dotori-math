@@ -8636,6 +8636,17 @@ window._mvGo=function(btn,ev){ try{ ev&&ev.stopPropagation&&ev.stopPropagation()
   hq('C6G4',[6],'도형과 측정','S6-74',['원주','둘레 따라가기'],C.arcs); hq('C6G5',[6],'도형과 측정','S6-74',['원주','둘레 따라가기'],C.snail);
   try{ [['S6-75',C.pinwheel],['S6-75',C.twoIn],['S6-75',C.heart],['S6-74',C.arcs],['S6-74',C.snail]].forEach(([e,g])=>{ if(G36[e]) G36[e].push(g); }); }catch(e){}
 }
+/* ===== 도전 문제(경시·올림피아드 사고 유형, 새로 만든 문제) 12/04 ===== */
+{ const O=(id,gr,dom,ep,kcs,gen)=>hq(id,gr,dom,ep,kcs,()=>{ const q=gen(); if(q) q._oly=1; return q; });
+  const g2=(x,y)=>{ while(y){ [x,y]=[y,x%y]; } return x; };
+  O('O1N5',[1],'수와 연산','S5-03',['합과 차','나누어 갖기'],()=>{ const b=hqP(2,4,6), s=b+2*hqR(3,6); return WM(`도토와 람이가 도토리 ${s}개를 나누어 가졌어요. 도토가 람이보다 ${b}개 더 많이 가졌어요. 도토가 가진 도토리는 몇 개일까요?`,'',(s+b)/2,[[s-b,'N1-08'],[(s-b)/2,'N1-08'],[s/2,'N1-07']],'','개'); });
+  O('O2N4',[2],'수와 연산','S5-03',['다리 수','곱셈구구','하나씩 바꾸어 보기'],()=>{ const r=hqR(2,6), c=hqR(2,6), n=r+c, L=4*r+2*c; return WM(`닭과 토끼가 모두 ${n}마리 있어요. 다리를 세어 보니 모두 ${L}개였어요. 토끼는 몇 마리일까요?`,'',r,[[c,'N1-08'],[L%4===0&&L/4!==r?L/4:null,'N1-12'],[n-1,null]],'','마리'); });
+  O('O3N5',[3],'수와 연산','S2-13',['간격의 수','둥근 길'],()=>{ const k=hqP(3,4,5,6), m=hqR(6,12), L=k*m; return WM(`둘레가 ${L} m인 둥근 호수 둘레에 ${k} m 간격으로 나무를 심으려고 해요. 나무는 모두 몇 그루 필요할까요? (나무의 두께는 생각하지 않아요.)`,'',m,[[m+1,'N1-07'],[m-1,'N1-07']],'','그루'); });
+  O('O4N3',[4],'수와 연산','S3-45',['숫자 세기','자리 수로 나누어 세기'],()=>{ const n=hqR(3,9)*10+hqR(0,9); return WM(`1부터 ${n}까지의 수를 차례로 모두 썼어요. 숫자를 모두 몇 개 썼을까요? (예: 12는 숫자 2개)`,'',9+2*(n-9),[[2*n,'N1-07'],[n,'N1-07'],[9+2*(n-10),'N1-07']],'','개'); });
+  O('O4R3',[4],'변화와 관계','S5-07',['성냥개비 규칙','겹치는 변'],()=>{ const n=hqR(6,15); return WM(`성냥개비로 정사각형을 한 줄로 이어 만들어요. 정사각형 1개는 4개, 2개는 7개, 3개는 10개가 필요해요. 정사각형 ${n}개를 만들려면 성냥개비가 몇 개 필요할까요?`,'',3*n+1,[[4*n,'N1-07'],[3*n,'N1-07'],[3*n+4,'N1-07']],'','개'); });
+  O('O5N8',[5],'수와 연산','S3-72',['최대공약수','나머지가 같게'],()=>{ const g=hqP(6,8,9,12), [p,q]=hqP([2,3],[3,4],[2,5],[3,5],[4,5]), r=hqR(1,g-1), a=g*p+r, b=g*q+r; if(g2(p,q)!==1) return null; return WM(`어떤 수로 ${a}를 나누어도 ${r}이 남고, ${b}를 나누어도 ${r}이 남아요. 어떤 수가 될 수 있는 수 가운데 가장 큰 수는 얼마일까요?`,'',g,[[g2(a,b)!==g?g2(a,b):null,'N1-08'],[a-r,'N1-08'],[r,'N1-08']]); });
+  O('O6N3',[6],'수와 연산','S3-105',['일의 양','하루에 하는 일의 양'],()=>{ const [a,b]=hqP([6,3],[12,6],[10,15],[12,4],[20,30],[6,12]), t=a*b/(a+b), [x,y]=shuffle(['도토','람이','청이','꼬미']); return WM(`어떤 일을 ${x}가 혼자 하면 ${a}일, ${y}가 혼자 하면 ${b}일 걸려요. 두 사람이 함께 하면 며칠 만에 끝낼 수 있을까요? (두 사람이 하루에 하는 일의 양은 늘 같아요.)`,'',t,[[(a+b)/2,'N1-07'],[a+b,'N1-12'],[Math.abs(a-b),'N1-08']],'','일'); });
+}
 
 /* ===== 3-99. 2학년 길이 재기 보강(교수님 11/24): 자로 재는 방법, 눈금 사이 '약', 어림과 실제 견주기, 몸으로 어림해서 더하기 =====
    2-1 4단원 길이 재기: 1 cm, 자로 길이 재기(눈금 0에 맞추기·나란히 대기), 끝이 눈금 사이면 가까운 눈금 + '약', 길이 어림하기
@@ -12623,6 +12634,6 @@ pill(); badge();
 
 </script>
 <script>/* gjm */(function(){try{Object.defineProperty(window,"__dotori",{value:Object.freeze({by:decodeURIComponent("%EA%B5%B3%EC%9E%A1%EB%A7%A8"),id:"goodjobMan",license:"CC BY-NC 4.0"}),enumerable:false});}catch(e){}})();</script>
-<script>window.__BUILD="76351dc45f";(function(){var shown=0;function chk(){ if(shown||!navigator.onLine) return; fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/window\.__BUILD="(\w+)"/); if(m&&m[1]!==window.__BUILD){ shown=1; var b=document.createElement('button'); b.textContent='새 버전이 나왔어요 · 눌러서 새로 고침'; b.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #7A4A1E;background:#FFE7A8;color:#4A2E14;font:16px Jua,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)'; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); } }).catch(function(){}); } document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk(); }); setInterval(chk,20*60*1000); setTimeout(chk,5000); })();</script>
+<script>window.__BUILD="d57e10d5a5";(function(){var shown=0;function chk(){ if(shown||!navigator.onLine) return; fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/window\.__BUILD="(\w+)"/); if(m&&m[1]!==window.__BUILD){ shown=1; var b=document.createElement('button'); b.textContent='새 버전이 나왔어요 · 눌러서 새로 고침'; b.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #7A4A1E;background:#FFE7A8;color:#4A2E14;font:16px Jua,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)'; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); } }).catch(function(){}); } document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk(); }); setInterval(chk,20*60*1000); setTimeout(chk,5000); })();</script>
 </body>
 </html>
