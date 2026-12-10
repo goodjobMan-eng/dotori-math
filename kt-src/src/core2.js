@@ -116,7 +116,8 @@ function rec(q, given, ok){
   if(!ok) r.qt=plain(q.q).slice(0,70);                                                 // 교사 화면용(기기 안에만 남음)
   const log=J(LK,[]); log.push(r); W(LK,log.slice(-3000));
   const st=state();
-  const nOpt=(q.opts&&q.opts.length)||0, G=nOpt?1/nOpt:.05;
+  /* 조작 문제는 'OK' 단추 하나가 보기로 잡혀(nOpt 1) 찍기 확률 1, 직접 쓴 답에도 안 세어졌다(12/11 고침): 조작은 직접 쓴 답과 같이 센다 */
+  const nOpt=q.manip?0:((q.opts&&q.opts.length)||0), G=nOpt?1/nOpt:.05;
   // 보기마다 무게가 다르다: 오개념 보기를 골랐으면 원인은 그 오개념이 가리키는 개념 조각에 있으므로 단원 숙달은 약하게, 조각은 세게 깎는다.
   const shield=!ok&&ctxShield(st,m,fk);
   const wk=ok?1:shield?.7:(m&&MISC[m])?.4*pieceL(st,MISC[m][0][0])+.1:(q.fx&&(q.fx[String(given)]||q.fx[gk]))?.3:.7;   // 선수 조각이 이미 비어 있으면 이 단원 숙달은 덜 깎는다
@@ -143,13 +144,19 @@ function status(code,st){ const e=(st||state()).mis[code]; if(!e||!e.h||!e.h.len
   if(K>=3&&(z1>=4*V1||(acc>=.4&&wrong.length>=3&&z2>=4*Math.max(V2,.01)))) return '확인';
   return z1>=V1?'의심':null; }
 // 문제 3개 미만으로는 숙달·미숙달을 단정하지 않는다.
+/* 나중에 단원에 끼워 넣은 편(12/02·12/10): 이미 단원을 숙달한 아이가 새 편 때문에 '도전 중'으로 돌아가지 않게,
+   아직 한 번도 풀지 않은 새 편은 숙달 판정(구멍·평균)에서 뺀다. 다음에 낼 편 고르기(nextEp)에는 그대로 들어간다. */
+const LATE_EPS=new Set(['S6-81','S6-82','S6-83','S6-84','S6-85','S4-23']);
+const lateSkip=(e,st)=>LATE_EPS.has(e)&&(st.em||{})[e]==null;
 function kcStatus(k,st){ const p=st.kc[k], n=(st.kn||{})[k]||0; if(p==null) return st.est[k]?'추정':'모름'; if(n<3) return p>=.4&&st.est[k]?'추정':'연습'; /* 숙달 판정(11/22, 카본과 맞춤): 단원 숙달도(단원 BKT)만으로는 쉬운 편만 맞혀도 숙달이 되고, 3지선다 3번이면 0.94가 된다.
      편 통과 = 그 편에서 2번 이상 정답(그중 한 번은 직접 쓰거나 조작한 답; 고르기 문제뿐인 편은 3번) + 편 숙달도 0.65 이상
      단원 숙달 = 모든 편 통과 + 편 숙달도 평균 0.8 이상 */
-  if(n>=3&&epHoles(k,st).length===0&&kcMean(k,st)>=.8) return '숙달'; return p>=.4?'연습':'미숙달'; }
+  if(n>=3&&epHoles(k,st).filter(e=>!lateSkip(e,st)).length===0&&kcMean(k,st,1)>=.8) return '숙달'; return p>=.4?'연습':'미숙달'; }
 let _EPW=null; function epHasWrite(ep){ if(!_EPW) _EPW={}; if(_EPW[ep]==null){ let w=0; for(const g of (G36[ep]||[])){ try{ const q=g(); if(q&&(q.manip||q.onMount||!(q.opts&&q.opts.length))){ w=1; break; } }catch(e){} } _EPW[ep]=w; } return _EPW[ep]; }
-function epPass(e,st){ const c=(st.ec||{})[e]||0, w=(st.ew||{})[e]||0, m=(st.em||{})[e]; return m!=null&&m>=.65&&(epHasWrite(e)?(c>=2&&w>=1):c>=3); }
-function kcMean(k,st){ const eps=epsOf(k).filter(e=>(G36[e]||[]).length); if(!eps.length) return 0; return eps.reduce((a,e)=>a+((st.em||{})[e]??.3),0)/eps.length; }
+/* 빈칸에 직접 쓰는 문제가 있는 편인가(조작·끌기만 있는 편은 12/11 전 기록에 '직접 쓴 답'이 안 남았으므로 고르기 3번으로도 통과) */
+let _EPP=null; function epPureWrite(ep){ if(!_EPP) _EPP={}; if(_EPP[ep]==null){ let w=0; for(const g of (G36[ep]||[])){ try{ const q=g(); if(q&&!q.manip&&!q.onMount&&!(q.opts&&q.opts.length)){ w=1; break; } }catch(e){} } _EPP[ep]=w; } return _EPP[ep]; }
+function epPass(e,st){ const c=(st.ec||{})[e]||0, w=(st.ew||{})[e]||0, m=(st.em||{})[e]; return m!=null&&m>=.65&&(epHasWrite(e)?((c>=2&&w>=1)||(!epPureWrite(e)&&c>=3)):c>=3); }
+function kcMean(k,st,late){ const eps=epsOf(k).filter(e=>(G36[e]||[]).length&&!(late&&lateSkip(e,st))); if(!eps.length) return 0; return eps.reduce((a,e)=>a+((st.em||{})[e]??.3),0)/eps.length; }
 /* 단원 안에서 아직 통과하지 못한 편 */
 function epHoles(k,st){ return epsOf(k).filter(e=>(G36[e]||[]).length&&!epPass(e,st)); }
 /* 단원에서 다음에 낼 편: 구멍인 편 먼저(앞 편부터), 없으면 편 숙달도가 낮은 쪽 */
@@ -438,7 +445,7 @@ body:has(#app.kt-who-wrap) #kt-me{display:none}`; document.head.appendChild(st);
 function exportAll(){ const o={}; try{ Object.keys(localStorage).filter(k=>k.startsWith('dotori-')).forEach(k=>o[k]=localStorage.getItem(k)); }catch(e){} return JSON.stringify(o); }
 function importAll(txt){ let o; try{ o=JSON.parse(txt); }catch(e){ return false; } if(!o||typeof o!=='object') return false; const ks=Object.keys(o).filter(k=>k.startsWith('dotori-')&&typeof o[k]==='string'); if(!ks.length) return false;
   try{ Object.keys(localStorage).filter(k=>k.startsWith('dotori-')).forEach(k=>localStorage.removeItem(k)); ks.forEach(k=>localStorage.setItem(k,o[k])); }catch(e){ return false; } return true; }
-window.KT={slotFace,whoPage,myBadge:()=>myBadge(),epHoles,nextEp,epPass,kcMean,probePool,probeTops,qInfo,bestQ,slotPage,switchSlot,curSlot,slotName,knownSlots,exportAll,importAll,checkPieces,pieceStage,CPL,CPC,MISC,weakPieces,state,gradePage:g=>gradePage(g),startQuick,startDaily,pref,setPref,rec:(q,g,ok)=>(q&&q._e!=null?recEP:rec)(q,g,ok),factKey,dueFacts,startReview,report,status,epKC,MIS,LADDER,regen,formsOf,startDiag,startFocus,teacherPage,course};
+window.KT={slotFace,kcStatus,whoPage,myBadge:()=>myBadge(),epHoles,nextEp,epPass,kcMean,probePool,probeTops,qInfo,bestQ,slotPage,switchSlot,curSlot,slotName,knownSlots,exportAll,importAll,checkPieces,pieceStage,CPL,CPC,MISC,weakPieces,state,gradePage:g=>gradePage(g),startQuick,startDaily,pref,setPref,rec:(q,g,ok)=>(q&&q._e!=null?recEP:rec)(q,g,ok),factKey,dueFacts,startReview,report,status,epKC,MIS,LADDER,regen,formsOf,startDiag,startFocus,teacherPage,course};
 function myBadge(){ try{ let b=document.getElementById('kt-me'); const id=curSlot();
   if(id==='0'){ if(b) b.remove(); _meEl=null; return; }
   if(!b) b=_meEl; if(!b){ b=document.createElement('button'); b.id='kt-me'; b.type='button'; document.body.appendChild(b); b.onclick=()=>slotPage(false); } _meEl=b;

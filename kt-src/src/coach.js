@@ -151,7 +151,7 @@ function passPage(g0){ if(typeof S!=='undefined'&&S) S.idle=true; try{ hush(); }
   const mine=all.filter(x=>gOf(x[1])===g), ok=mine.filter(x=>kcStatus(x[1],st)==='숙달');
   const secs=Object.keys(LADDER).map(s=>{ const ks=mine.filter(x=>x[0]===s); if(!ks.length) return ''; return `<div class="kt-sec">${SNAME[s]}</div><div>${ks.map(([_,k])=>{ const m=kcStatus(k,st)==='숙달'; return `<span class="kt-kc ${m?'kt-m':'kt-u'}">${m?'✔':'○'} ${KCN[k]}</span>`; }).join('')}</div>`; }).join('');
   /* 학년 통과(카본과 맞춤): 한 단원에 막혀 학년 전체가 묶이지 않게 — 단원의 85% 이상 숙달 + 남은 단원도 편 숙달도 평균 0.6 이상 */
-  const need=Math.ceil(mine.length*.85), rest=mine.filter(x=>kcStatus(x[1],st)!=='숙달'), pass=mine.length>0&&ok.length>=need&&rest.every(x=>kcMean(x[1],st)>=.6);
+  const need=Math.ceil(mine.length*.85), rest=mine.filter(x=>kcStatus(x[1],st)!=='숙달'), pass=mine.length>0&&ok.length>=need&&rest.every(x=>kcMean(x[1],st,1)>=.6);
   return passDraw(g,grades,ok.length,mine.length,secs,st,pass,need); }
 function passDraw(g,grades,nOk,nAll,secs,st,pass0,need){ const pass=pass0==null?(nAll>0&&nOk===nAll):pass0, gn=x=>x===1?'1~2학년':x+'학년';
   const d=new Date(), today=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}.`;
