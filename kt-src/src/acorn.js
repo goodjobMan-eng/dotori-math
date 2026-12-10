@@ -188,7 +188,7 @@ const css=document.createElement('style'); css.textContent=`
 .ac-ring-gold{border-color:#C9961A!important;box-shadow:0 0 0 2px #F2C94C,0 0 0 4px #C9961A}
 .ac-ring-rainbow{border-color:#7A4A1E!important;box-shadow:0 0 0 2px #E4604E,0 0 0 4px #EE9A3A,0 0 0 6px #F2C94C,0 0 0 8px #6BAF5B,0 0 0 10px #4F8FD9}
 .kt-face.tiny.ac-ring-gold{box-shadow:0 0 0 2px #F2C94C}.kt-face.tiny.ac-ring-rainbow{box-shadow:0 0 0 1px #E4604E,0 0 0 2px #F2C94C,0 0 0 3px #4F8FD9}
-.ac-bg-stars{background-image:radial-gradient(circle at 20% 25%,#FFF7D6 0 6%,transparent 7%),radial-gradient(circle at 78% 18%,#FFF7D6 0 4%,transparent 5%),radial-gradient(circle at 85% 60%,#FFF7D6 0 5%,transparent 6%),radial-gradient(circle at 12% 70%,#FFF7D6 0 4%,transparent 5%),radial-gradient(circle at 50% 10%,#FFF7D6 0 3%,transparent 4%)}
+.ac-bg-stars,.kt-face.ac-bg-stars,.ac-dot.ac-bg-stars{background-color:#2B3467;background-image:radial-gradient(circle at 18% 24%,#FFE680 0 5%,transparent 6%),radial-gradient(circle at 80% 16%,#FFFFFF 0 3.5%,transparent 4.5%),radial-gradient(circle at 86% 58%,#FFE680 0 4.5%,transparent 5.5%),radial-gradient(circle at 10% 64%,#FFFFFF 0 3%,transparent 4%),radial-gradient(circle at 50% 9%,#FFE680 0 3%,transparent 4%),radial-gradient(circle at 34% 44%,#FFFFFF 0 2%,transparent 3%),radial-gradient(circle at 66% 38%,#FFFFFF 0 2%,transparent 3%)} /* 12/11: 가게 그림(베이지)과 입힌 얼굴(친구 색 위 연노랑 점, 노란 친구는 거의 안 보임)이 달랐음 → 둘 다 같은 밤하늘 */
 .kt-face.ac-big{width:132px;height:132px;border-width:4px}.kt-face.ac-big img{height:114px;margin-bottom:-6px}
 .ac-shop{text-align:left}
 .ac-hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 0 10px;text-align:center}
