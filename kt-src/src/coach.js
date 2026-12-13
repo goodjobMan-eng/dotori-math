@@ -147,7 +147,7 @@ const CFK='dotori-kt-conf';
 function passPage(g0){ if(typeof S!=='undefined'&&S) S.idle=true; try{ hush(); }catch(e){} app.className='wrap'; const st=state();
   const gOf=k=>+((k.match(/^K[A-Z](\d)/)||[])[1]||0), all=Object.keys(LADDER).flatMap(s=>LADDER[s].map(k=>[s,k])), grades=[1,...new Set(all.map(x=>gOf(x[1])))].filter(Boolean).sort();
   let g=+g0||pref().band||grades[0]; if(!grades.includes(g)) g=grades[0];
-  if(g===1){ /* 1~2학년 내용은 편마다 8점 이상이면 익힌 것으로 */ let best={}; try{ best=load(); }catch(e){} const n=EPO.filter(e=>(best['EP'+e]??-1)>=8).length; return passDraw(g,grades,n,EPO.length,'',st); }
+  if(g===1){ /* 1~2학년 내용은 편마다 8점 이상이면 익힌 것으로 */ let best={}; try{ best=load(); }catch(e){} const n=EPO.filter(e=>(best['EP'+e]??-1)>=8||(e===54&&(best.EP5??-1)>=8)||(e===55&&(best.EP43??-1)>=8)).length;   /* 12/13 새 편 EP54·55: 다음 편을 이미 익혔으면 익힌 것으로 */ return passDraw(g,grades,n,EPO.length,'',st); }
   const mine=all.filter(x=>gOf(x[1])===g), ok=mine.filter(x=>kcStatus(x[1],st)==='숙달');
   const secs=Object.keys(LADDER).map(s=>{ const ks=mine.filter(x=>x[0]===s); if(!ks.length) return ''; return `<div class="kt-sec">${SNAME[s]}</div><div>${ks.map(([_,k])=>{ const m=kcStatus(k,st)==='숙달'; return `<span class="kt-kc ${m?'kt-m':'kt-u'}">${m?'✔':'○'} ${KCN[k]}</span>`; }).join('')}</div>`; }).join('');
   /* 학년 통과(카본과 맞춤): 한 단원에 막혀 학년 전체가 묶이지 않게 — 단원의 85% 이상 숙달 + 남은 단원도 편 숙달도 평균 0.6 이상 */
