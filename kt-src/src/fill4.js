@@ -44,9 +44,9 @@ ADDF4('S3-50', ()=>{ const b=rnd(24,45), q=rnd(10,19), r=rnd(1,b-1), a=b*q+r;
   return MC4f(`리본 한 개를 만드는 데 색 테이프가 ${b} cm 필요해요. 색 테이프 ${a} cm로 만들 수 있는 리본의 수와 남는 테이프의 길이는?`,'',`${q}개, ${r} cm`,[[`${q+1}개, ${b-r} cm`,'N4-12'],[`${r}개, ${q} cm`,'N4-16'],[`${q}개, ${r+1} cm`,null]]); });
 
 /* ===== 4-1 평면도형의 이동 ===== */
-const ARR={0:'↑',90:'→',180:'↓',270:'←'};
+const ARR4={0:'↑',90:'→',180:'↓',270:'←'};
 ADDF4('S6-24', ()=>{ const res=rndPick(0,90,180,270), ang=rndPick(90,180,270), cw=rnd(0,1); const start=((res-(cw?ang:-ang))%360+360)%360; const wrong=((res+(cw?ang:-ang))%360+360)%360; if(wrong===start) return null;
-  return MC4f(`어떤 화살표를 시계 ${cw?'':'반대 '}방향으로 ${ang}°만큼 돌렸더니 ${ARR[res]}가 되었어요. 처음 화살표는?`,'',ARR[start],[[ARR[wrong],'G4-22'],[ARR[res],null],...[0,90,180,270].filter(v=>v!==start&&v!==wrong&&v!==res).map(v=>[ARR[v],null])]); });
+  return MC4f(`어떤 화살표를 시계 ${cw?'':'반대 '}방향으로 ${ang}°만큼 돌렸더니 ${ARR4[res]}가 되었어요. 처음 화살표는?`,'',ARR4[start],[[ARR4[wrong],'G4-22'],[ARR4[res],null],...[0,90,180,270].filter(v=>v!==start&&v!==wrong&&v!==res).map(v=>[ARR4[v],null])]); });
 ADDF4('S6-24', ()=>{ const n=rnd(4,9), cw=rnd(0,1); const tot=(90*n)%360; const nm=tot===0?'처음과 같아요':`시계 ${cw?'':'반대 '}방향으로 ${tot}°만큼 돌린 것과 같아요`;
   return MC4f(`도형을 시계 ${cw?'':'반대 '}방향으로 90°만큼 ${n}번 돌렸어요. 어떻게 될까요?`,'',nm,[[`시계 ${cw?'':'반대 '}방향으로 ${(90*n)>=360?90*n:((tot+90)%360||90)}°만큼 돌린 것과 같아요`,'G4-13'],[tot===0?`시계 ${cw?'':'반대 '}방향으로 90°만큼 돌린 것과 같아요`:'처음과 같아요',null],[`시계 ${cw?'반대 ':''}방향으로 ${tot||90}°만큼 돌린 것과 같아요`,'G4-10']]); });
 ADDF4('S6-23', ()=>{ const ds=shuffle([0,1,3,8]).slice(0,3); if(ds[0]===0) return null; const n=ds.join(''); const rev=[...ds].reverse().join('');

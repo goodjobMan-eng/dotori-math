@@ -11604,30 +11604,30 @@ ADD5('S3-115',FB115, ()=>{ const [a,b]=rndPick([36,48],[24,36],[42,56],[48,72],[
 
 /* ---------- S3-116 소수도 어림해요 ---------- */
 const FB116=[['1.374를 반올림하여 소수 둘째 자리까지 나타내면?','1.37',[['1.4','N5-26'],['1.38',null]]]];
-const fx=(v,d)=>v.toFixed(d);
-const r116=(x,d,mode)=>{ const k=Math.pow(10,d), t=Math.round(x*k*1000)/1000; const v=mode==='up'?Math.ceil(t-1e-9)/k:mode==='down'?Math.floor(t+1e-9)/k:Math.round(t+1e-9)/k; return fx(v,d); };
+const fx5=(v,d)=>v.toFixed(d);
+const r116=(x,d,mode)=>{ const k=Math.pow(10,d), t=Math.round(x*k*1000)/1000; const v=mode==='up'?Math.ceil(t-1e-9)/k:mode==='down'?Math.floor(t+1e-9)/k:Math.round(t+1e-9)/k; return fx5(v,d); };
 const PL=['','소수 첫째','소수 둘째'], MD={round:'반올림',up:'올림',down:'버림'};
 const uniqN=(ans,list)=>{ const seen=new Set([+ans]), out=[]; for(const w of list){ if(w[0]==null) continue; const v=+String(w[0]).replace(/[^0-9.]/g,''); if(!isFinite(v)||seen.has(v)) continue; seen.add(v); out.push(w); } return out; };
-const step=d=>Math.pow(10,-d);
-ADD5('S3-116',FB116, ()=>{ const x=rnd(1000,9999)/1000, d=rnd(1,2), dg=Math.floor(x*Math.pow(10,d+1)+1e-9)%10; if(dg===0) return null; const s=fx(x,3);
+const step116=d=>Math.pow(10,-d);
+ADD5('S3-116',FB116, ()=>{ const x=rnd(1000,9999)/1000, d=rnd(1,2), dg=Math.floor(x*Math.pow(10,d+1)+1e-9)%10; if(dg===0) return null; const s=fx5(x,3);
   const ans=r116(x,d,'round'); if(/\.0+$/.test(ans)) return null; const wp=r116(x,d-1,'round');
-  const wr=uniqN(ans,[[d===1?fx(+wp,0):wp,'N5-26'],[r116(x,d,dg>=5?'down':'up'),null],[fx(+ans+(dg>=5?step(d):-step(d)),d),null],[fx(x,d+1),'N5-14']]); if(wr.length<2) return null;
+  const wr=uniqN(ans,[[d===1?fx5(+wp,0):wp,'N5-26'],[r116(x,d,dg>=5?'down':'up'),null],[fx5(+ans+(dg>=5?step116(d):-step116(d)),d),null],[fx5(x,d+1),'N5-14']]); if(wr.length<2) return null;
   const o=MC(`${s}를 반올림하여 ${PL[d]} 자리까지 나타내면?`,'',ans,wr); o.hint=`${PL[d]} 자리까지 → 바로 아래 ${d===1?'소수 둘째':'소수 셋째'} 자리 숫자를 봐요.`; return o; });
-ADD5('S3-116',FB116, ()=>{ const x=rnd(1000,9999)/1000, d=rnd(1,2), mode=rndPick('up','down'); const rest=Math.round(x*1000)%Math.pow(10,3-d); if(rest===0) return null; const s=fx(x,3);
+ADD5('S3-116',FB116, ()=>{ const x=rnd(1000,9999)/1000, d=rnd(1,2), mode=rndPick('up','down'); const rest=Math.round(x*1000)%Math.pow(10,3-d); if(rest===0) return null; const s=fx5(x,3);
   const ans=r116(x,d,mode); if(/\.0+$/.test(ans)) return null; const other=r116(x,d,mode==='up'?'down':'up');
-  const wr=uniqN(ans,[[other,'N5-14'],[d===2?r116(x,1,mode):r116(x,2,mode),'N5-26'],[fx(+ans+(mode==='up'?step(d):-step(d)),d),null],[fx(x,d+1),null]]); if(wr.length<2) return null;
+  const wr=uniqN(ans,[[other,'N5-14'],[d===2?r116(x,1,mode):r116(x,2,mode),'N5-26'],[fx5(+ans+(mode==='up'?step116(d):-step116(d)),d),null],[fx5(x,d+1),null]]); if(wr.length<2) return null;
   return MC(`${s}를 ${MD[mode]}하여 ${PL[d]} 자리까지 나타내면?`,'',ans,wr); });
-ADD5('S3-116',FB116, ()=>{ const a=rnd(10,99)/10, mode=rndPick('up','down'); if(Math.round(a*10)%10===0) return null; const s=fx(a,1)+'0'; const up=fx(a+0.1,1), dn=fx(a-0.1,1);
-  const o=MC(`${s}을 ${MD[mode]}하여 소수 첫째 자리까지 나타내면?`.replace(/(\d)을/,(m,v)=>J5(v,'을','를')),'',fx(a,1),[[mode==='up'?up:dn,'N5-27'],[mode==='up'?dn:up,null],[fx(Math.round(a),0)==fx(a,1)?fx(a+1,1):fx(Math.round(a),0),null]]); o.hint='아랫자리(소수 둘째 자리)가 0이에요. 올리거나 버릴 것이 없어요.'; return o; });
+ADD5('S3-116',FB116, ()=>{ const a=rnd(10,99)/10, mode=rndPick('up','down'); if(Math.round(a*10)%10===0) return null; const s=fx5(a,1)+'0'; const up=fx5(a+0.1,1), dn=fx5(a-0.1,1);
+  const o=MC(`${s}을 ${MD[mode]}하여 소수 첫째 자리까지 나타내면?`.replace(/(\d)을/,(m,v)=>J5(v,'을','를')),'',fx5(a,1),[[mode==='up'?up:dn,'N5-27'],[mode==='up'?dn:up,null],[fx5(Math.round(a),0)==fx5(a,1)?fx5(a+1,1):fx5(Math.round(a),0),null]]); o.hint='아랫자리(소수 둘째 자리)가 0이에요. 올리거나 버릴 것이 없어요.'; return o; });
 ADD5('S3-116',FB116, ()=>{ const k=rnd(0,2); const h=rnd(1300,1699)/1000; const w=rnd(2100,4999)/100;
-  if(k===0){ if(Math.round(h*1000)%10===0) return null; return MC(`람이의 키는 ${fx(h,3)} m예요. 반올림하여 소수 둘째 자리까지 나타내면 몇 m일까요?`,'',r116(h,2,'round')+' m',[[r116(h,1,'round')+' m','N5-26'],[r116(h,2,Math.round(h*1000)%10>=5?'down':'up')+' m',null],[fx(h,1)+' m',null]]); }
-  if(k===1){ if(Math.round(w*100)%10===0) return null; return MC(`도토리 한 자루의 무게는 ${fx(w,2)} kg이에요. 버림하여 소수 첫째 자리까지 나타내면 몇 kg일까요?`,'',r116(w,1,'down')+' kg',[[r116(w,1,'up')+' kg','N5-14'],[fx(Math.floor(w),0)+' kg','N5-26'],[fx(w,2)+' kg',null]]); }
-  if(Math.round(w*100)%10===0) return null; return MC(`리본 ${fx(w,2)} m가 필요해요. 가게에서 0.1 m 단위로만 판다면 적어도 몇 m를 사야 할까요?`,'',r116(w,1,'up')+' m',[[r116(w,1,'down')+' m','N5-14'],[r116(w,1,'round')!==r116(w,1,'up')?r116(w,1,'round')+' m':fx(Math.ceil(w),0)+' m',null],[fx(w,2)+' m',null]]); });
-ADD5('S3-116',FB116, ()=>{ const t=rnd(20,79)/10, mode=rndPick('up','down','round'); const tt=fx(t,1);
+  if(k===0){ if(Math.round(h*1000)%10===0) return null; return MC(`람이의 키는 ${fx5(h,3)} m예요. 반올림하여 소수 둘째 자리까지 나타내면 몇 m일까요?`,'',r116(h,2,'round')+' m',[[r116(h,1,'round')+' m','N5-26'],[r116(h,2,Math.round(h*1000)%10>=5?'down':'up')+' m',null],[fx5(h,1)+' m',null]]); }
+  if(k===1){ if(Math.round(w*100)%10===0) return null; return MC(`도토리 한 자루의 무게는 ${fx5(w,2)} kg이에요. 버림하여 소수 첫째 자리까지 나타내면 몇 kg일까요?`,'',r116(w,1,'down')+' kg',[[r116(w,1,'up')+' kg','N5-14'],[fx5(Math.floor(w),0)+' kg','N5-26'],[fx5(w,2)+' kg',null]]); }
+  if(Math.round(w*100)%10===0) return null; return MC(`리본 ${fx5(w,2)} m가 필요해요. 가게에서 0.1 m 단위로만 판다면 적어도 몇 m를 사야 할까요?`,'',r116(w,1,'up')+' m',[[r116(w,1,'down')+' m','N5-14'],[r116(w,1,'round')!==r116(w,1,'up')?r116(w,1,'round')+' m':fx5(Math.ceil(w),0)+' m',null],[fx5(w,2)+' m',null]]); });
+ADD5('S3-116',FB116, ()=>{ const t=rnd(20,79)/10, mode=rndPick('up','down','round'); const tt=fx5(t,1);
   let yes, no;
-  if(mode==='up'){ yes=[fx(t-0.03,2),fx(t-0.07,2),tt]; no=[fx(t+0.02,2),fx(t-0.1,1)]; }
-  else if(mode==='down'){ yes=[fx(t+0.03,2),fx(t+0.08,2),tt]; no=[fx(t-0.02,2),fx(t+0.1,1)]; }
-  else { yes=[fx(t-0.04,2),fx(t+0.04,2),fx(t-0.05,2)]; no=[fx(t+0.05,2),fx(t-0.06,2)]; }
+  if(mode==='up'){ yes=[fx5(t-0.03,2),fx5(t-0.07,2),tt]; no=[fx5(t+0.02,2),fx5(t-0.1,1)]; }
+  else if(mode==='down'){ yes=[fx5(t+0.03,2),fx5(t+0.08,2),tt]; no=[fx5(t-0.02,2),fx5(t+0.1,1)]; }
+  else { yes=[fx5(t-0.04,2),fx5(t+0.04,2),fx5(t-0.05,2)]; no=[fx5(t+0.05,2),fx5(t-0.06,2)]; }
   const pick=rndPick(...no); return MC(`${MD[mode]}하여 소수 첫째 자리까지 나타내면 ${tt}${n5bat(tt)?'이':'가'} 되는 수가 아닌 것은?`,'',pick,shuffle(yes).slice(0,3).map(v=>[v,mode==='round'?'N5-14':(v===tt?'N5-27':'N5-14')])); });
 ADD5('S3-116',FB116, MT([
   ['"소수 둘째 자리까지" 나타내려고 할 때 보아야 하는 숫자는?','소수 셋째 자리 숫자',[['소수 둘째 자리 숫자','N5-26'],['소수 첫째 자리 숫자',null],['일의 자리 숫자',null]]],
@@ -11916,9 +11916,9 @@ ADDF4('S3-50', ()=>{ const b=rnd(24,45), q=rnd(10,19), r=rnd(1,b-1), a=b*q+r;
   return MC4f(`리본 한 개를 만드는 데 색 테이프가 ${b} cm 필요해요. 색 테이프 ${a} cm로 만들 수 있는 리본의 수와 남는 테이프의 길이는?`,'',`${q}개, ${r} cm`,[[`${q+1}개, ${b-r} cm`,'N4-12'],[`${r}개, ${q} cm`,'N4-16'],[`${q}개, ${r+1} cm`,null]]); });
 
 /* ===== 4-1 평면도형의 이동 ===== */
-const ARR={0:'↑',90:'→',180:'↓',270:'←'};
+const ARR4={0:'↑',90:'→',180:'↓',270:'←'};
 ADDF4('S6-24', ()=>{ const res=rndPick(0,90,180,270), ang=rndPick(90,180,270), cw=rnd(0,1); const start=((res-(cw?ang:-ang))%360+360)%360; const wrong=((res+(cw?ang:-ang))%360+360)%360; if(wrong===start) return null;
-  return MC4f(`어떤 화살표를 시계 ${cw?'':'반대 '}방향으로 ${ang}°만큼 돌렸더니 ${ARR[res]}가 되었어요. 처음 화살표는?`,'',ARR[start],[[ARR[wrong],'G4-22'],[ARR[res],null],...[0,90,180,270].filter(v=>v!==start&&v!==wrong&&v!==res).map(v=>[ARR[v],null])]); });
+  return MC4f(`어떤 화살표를 시계 ${cw?'':'반대 '}방향으로 ${ang}°만큼 돌렸더니 ${ARR4[res]}가 되었어요. 처음 화살표는?`,'',ARR4[start],[[ARR4[wrong],'G4-22'],[ARR4[res],null],...[0,90,180,270].filter(v=>v!==start&&v!==wrong&&v!==res).map(v=>[ARR4[v],null])]); });
 ADDF4('S6-24', ()=>{ const n=rnd(4,9), cw=rnd(0,1); const tot=(90*n)%360; const nm=tot===0?'처음과 같아요':`시계 ${cw?'':'반대 '}방향으로 ${tot}°만큼 돌린 것과 같아요`;
   return MC4f(`도형을 시계 ${cw?'':'반대 '}방향으로 90°만큼 ${n}번 돌렸어요. 어떻게 될까요?`,'',nm,[[`시계 ${cw?'':'반대 '}방향으로 ${(90*n)>=360?90*n:((tot+90)%360||90)}°만큼 돌린 것과 같아요`,'G4-13'],[tot===0?`시계 ${cw?'':'반대 '}방향으로 90°만큼 돌린 것과 같아요`:'처음과 같아요',null],[`시계 ${cw?'반대 ':''}방향으로 ${tot||90}°만큼 돌린 것과 같아요`,'G4-10']]); });
 ADDF4('S6-23', ()=>{ const ds=shuffle([0,1,3,8]).slice(0,3); if(ds[0]===0) return null; const n=ds.join(''); const rev=[...ds].reverse().join('');
@@ -13719,6 +13719,6 @@ pill(); badge();
 
 </script>
 <script>/* gjm */(function(){try{Object.defineProperty(window,"__dotori",{value:Object.freeze({by:decodeURIComponent("%EA%B5%B3%EC%9E%A1%EB%A7%A8"),id:"goodjobMan",license:"CC BY-NC 4.0"}),enumerable:false});}catch(e){}})();</script>
-<script>window.__BUILD="89a65f1f9e";(function(){var shown=0;function chk(){ if(shown||!navigator.onLine) return; fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/window\.__BUILD="(\w+)"/); if(m&&m[1]!==window.__BUILD){ shown=1; var b=document.createElement('button'); b.textContent='새 버전이 나왔어요 · 눌러서 새로 고침'; b.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #7A4A1E;background:#FFE7A8;color:#4A2E14;font:16px Jua,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)'; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); } }).catch(function(){}); } document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk(); }); setInterval(chk,20*60*1000); setTimeout(chk,5000); })();</script>
+<script>window.__BUILD="9e8425bc87";(function(){var shown=0;function chk(){ if(shown||!navigator.onLine) return; fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/window\.__BUILD="(\w+)"/); if(m&&m[1]!==window.__BUILD){ shown=1; var b=document.createElement('button'); b.textContent='새 버전이 나왔어요 · 눌러서 새로 고침'; b.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:999px;border:2px solid #7A4A1E;background:#FFE7A8;color:#4A2E14;font:16px Jua,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)'; b.onclick=function(){ location.reload(); }; document.body.appendChild(b); } }).catch(function(){}); } document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk(); }); setInterval(chk,20*60*1000); setTimeout(chk,5000); })();</script>
 </body>
 </html>
