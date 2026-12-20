@@ -112,7 +112,7 @@ sub("[`${a}%`,'D6-03']]); });", "[`${a}%`,'D6-03']], [`${100-b}%`]); });", 1)
 sub("[[`${2*(a+b)} cm²`,'G5-01'],[`${a+b} cm²`,'G5-01']]); },", "[[`${2*(a+b)} cm²`,'G5-01'],[`${a+b} cm²`,'G5-01']], [`${a*b+a} cm²`]); },", 1)
 
 
-out = '\n'.join(lines) + open('src/bank2.js', encoding='utf-8').read() + open('src/mis.js', encoding='utf-8').read() + open('src/tags3.js', encoding='utf-8').read() + open('src/circ2.js', encoding='utf-8').read() + open('src/oly2.js', encoding='utf-8').read() + open('src/len2.js', encoding='utf-8').read() + open('src/seq3.js', encoding='utf-8').read() + open('src/pwa.js', encoding='utf-8').read() + open('src/basic.js', encoding='utf-8').read() + open('src/kfix.js', encoding='utf-8').read() + open('src/manip2.js', encoding='utf-8').read() + open('src/manip3.js', encoding='utf-8').read() + open('src/cpiece.js', encoding='utf-8').read() + open('src/new6.js', encoding='utf-8').read() + open('src/dong62.js', encoding='utf-8').read() + open('src/fill6.js', encoding='utf-8').read() + open('src/new5.js', encoding='utf-8').read() + open('src/fill5.js', encoding='utf-8').read() + open('src/new4.js', encoding='utf-8').read() + open('src/fill4.js', encoding='utf-8').read() + open('src/new13.js', encoding='utf-8').read() + open('src/assets2.js', encoding='utf-8').read() + open('src/core2.js', encoding='utf-8').read().replace('/*__FACTS__*/', open('src/facts.js', encoding='utf-8').read()).replace('/*__MODES__*/', open('src/modes.js', encoding='utf-8').read() + open('src/coach.js', encoding='utf-8').read()) + open('src/cards.js', encoding='utf-8').read() + open('src/acorn.js', encoding='utf-8').read()
+out = '\n'.join(lines) + open('src/bank2.js', encoding='utf-8').read() + open('src/mis.js', encoding='utf-8').read() + open('src/tags3.js', encoding='utf-8').read() + open('src/circ2.js', encoding='utf-8').read() + open('src/oly2.js', encoding='utf-8').read() + open('src/len2.js', encoding='utf-8').read() + open('src/seq3.js', encoding='utf-8').read() + open('src/pwa.js', encoding='utf-8').read() + open('src/basic.js', encoding='utf-8').read() + open('src/kfix.js', encoding='utf-8').read() + open('src/manip2.js', encoding='utf-8').read() + open('src/manip3.js', encoding='utf-8').read() + open('src/cpiece.js', encoding='utf-8').read() + open('src/new6.js', encoding='utf-8').read() + open('src/dong62.js', encoding='utf-8').read() + open('src/fill6.js', encoding='utf-8').read() + open('src/new5.js', encoding='utf-8').read() + open('src/fill5.js', encoding='utf-8').read() + open('src/new4.js', encoding='utf-8').read() + open('src/fill4.js', encoding='utf-8').read() + open('src/new13.js', encoding='utf-8').read() + open('src/fill7.js', encoding='utf-8').read() + open('src/assets2.js', encoding='utf-8').read() + open('src/core2.js', encoding='utf-8').read().replace('/*__FACTS__*/', open('src/facts.js', encoding='utf-8').read()).replace('/*__MODES__*/', open('src/modes.js', encoding='utf-8').read() + open('src/coach.js', encoding='utf-8').read()) + open('src/cards.js', encoding='utf-8').read() + open('src/acorn.js', encoding='utf-8').read()
 open('kt.js', 'w', encoding='utf-8').write(out)
 
 h = open('/tmp/dotori-math/index.html', encoding='utf-8').read()
@@ -556,6 +556,21 @@ _T52 = """T.evenOdd=()=>{ const n=rnd(2,10), odd=n%2===1; return P(pick(['halmi'
 T.evenOddBig=()=>{ const n=rnd(11,30), odd=n%2===1; return P(pick(['halmi','rami']),`${n}${pt(n,'은','는')} 짝수일까요, 홀수일까요?`,`${sn(n)} 짝수일까요, 홀수일까요?`,eq(`${n}`,true),odd?'홀수':'짝수',shuffle(['짝수','홀수']),{hint:'일의 자리가 0, 2, 4, 6, 8이면 짝수',text:true}); };
 T.swapAdd=()=>{ const a=rnd(1,4), b=rnd(6,9); if(rnd(0,1)===0) return P('rami',`${a} + ${b} = ${b} + □`,`${sino(a)} 더하기 ${sino(b)}. 두 수의 자리를 바꾸면 ${sino(b)} 더하기 몇일까요?`,acRows(noTap(acorns(a)),'+',noTap(acorns(b)))+eq(`${a} + ${b} = ${b} + □`,true),a,numOpts(a,0,9),{hint:'바꾸어 더해도 같아요'}); return P('doto',`${a} + ${b} = ?`,`${sino(a)} 더하기 ${sino(b)} 얼마일까요? 큰 수부터 이어 세어 봐요.`,acRows(noTap(acorns(a)),'+',noTap(acorns(b)))+eq(`${a} + ${b} = □`,true),a+b,numOpts(a+b,0,18),{hint:'큰 수부터 이어 세기'}); };
 """
+
+_T7 = r"""T.olderBy=()=>{ const x=rnd(5,9), d=rnd(1,3); const ans=x+d; return MZ(P('halmi',`유진이는 올해 ${x}살이에요. 유진이는 언니보다 ${d}살 더 적어요. 언니는 올해 몇 살일까요?`,`유진이는 ${nativeCount(x)} 살, 언니보다 ${nativeCount(d)} 살 적어요. 언니는 몇 살일까요?`,eq(`유진 ${x}살 · 언니보다 ${d}살 적음`,true),ans,shuffle([ans,x-d,x]),{hint:'유진이가 더 적으니까 언니는 더 많아요'}),[[x-d,'N1-03']]); };
+T.coin10=()=>{ const k=rnd(2,9); const n=k*10; return MZ(P('doto',`10원짜리 동전이 ${n}개 있어요. 모두 100원짜리 동전으로 바꾸면 몇 개가 될까요?`,`십 원짜리 동전 ${sino(n)} 개를 백 원짜리로 바꾸면 몇 개일까요?`,eq(`10원 × ${n}개`,true),k,shuffle([k,n,k*10+0===n?k+1:k*10]),{hint:'10원짜리 10개가 100원 1개'}),[[n,'N2-11']]); };
+T.skipBk7=()=>{ const k=rnd(2,3), st=rnd(1,6)*100+rnd(1,9)*10; const end=st+k*100; return MZ(P('rami',`어떤 수부터 100씩 ${k}번 뛰어 세었더니 ${end}이 되었어요. 어떤 수는 얼마일까요?`.replace(/(\d+)이 되/,(m,d)=>d+pt(+d,'이','가')+' 되'),`어떤 수부터 백씩 ${nativeCount(k)} 번 뛰어 세었더니 ${sino(end)}이 되었어요. 어떤 수는?`,seq(['?','…',end]),st,shuffle([st,end+k*100,st+100]),{hint:'거꾸로 100씩 빼며 세어요'}),[[end+k*100,'N1-03'],[st+100,'N1-09']]); };
+T.bank4=()=>{ const s=rnd(2,6)*1000+rnd(1,9)*100+rnd(1,9)*10, w=rnd(3,5); const ans=s+w*1000; return MZ(P('halmi',`통장에 ${s}원이 있어요. 앞으로 ${w}주일 동안 매주 1000원씩 저금하면 통장에는 모두 얼마가 될까요?`,`${sino(s)} 원에 매주 천 원씩 ${nativeCount(w)} 주를 더 모으면 얼마일까요?`,seq([s,'…','?']),ans,shuffle([ans,s+1000,s+w*100]),{hint:`1000씩 ${w}번 뛰어 세요`}),[[s+1000,'N1-09'],[s+w*100,'N2-15']]); };
+T.whoMore2=()=>{ const a=rnd(21,39), b=a-rnd(2,9); const nm=pick([['곰 인형','토끼 인형'],['빨간 구슬','파란 구슬'],['동화책','위인전']]); const sw=rnd(0,1); const A=sw?[nm[1],b]:[nm[0],a], B=sw?[nm[0],a]:[nm[1],b]; const d=a-b; const ans=`${nm[0]}, ${d}개`;
+  return MZ(P('cheong',`${A[0]}이 ${A[1]}개, ${B[0]}이 ${B[1]}개 있어요. 어느 것이 몇 개 더 많을까요?`.replace(/형이|슬이|책이/g,m=>m),`${A[0]} ${sino(A[1])} 개, ${B[0]} ${sino(B[1])} 개. 어느 것이 몇 개 더 많을까요?`,eq(`${a} − ${b}`,true),ans,shuffle([ans,`${nm[1]}, ${d}개`,`${nm[0]}, ${a+b}개`]),{hint:'큰 수에서 작은 수를 빼요',text:true}),[[`${nm[1]}, ${d}개`,'G2-15'],[`${nm[0]}, ${a+b}개`,'N1-03']]); };
+T.sum70=()=>{ const T0=pick([50,60,70,80,90]); const a=rnd(12,T0-12); const b=T0-a; if(a===b||b<10) return T.sum70(); const x=a+rnd(1,4), y=b-rnd(1,4)-5; const cards=shuffle([a,b,x,y]); if(new Set(cards).size<4||x+y===T0) return T.sum70(); const ans=`${Math.min(a,b)}, ${Math.max(a,b)}`;
+  return MZ(P('doto',`수 카드 ${cards.join(', ')} 중에서 2장을 골라 합이 ${T0}이 되게 하려고 해요. 어느 두 수일까요?`.replace(/(\d+)이 되게/,(m,d)=>d+pt(+d,'이','가')+' 되게'),`네 장의 수 카드 중 두 장을 골라 더하면 ${sino(T0)}이 되게 하려고 해요.`,seq(cards),ans,shuffle([ans,`${Math.min(a,x)}, ${Math.max(a,x)}`,`${Math.min(b,y)}, ${Math.max(b,y)}`]),{hint:'일의 자리끼리 더해 0이 되는 짝을 먼저 찾아요',text:true}),[]); };
+T.whoMore9=()=>{ let a,p,b,q; do{ a=rnd(3,9); p=rnd(3,9); b=rnd(3,9); q=rnd(3,9); }while(a===b||a*p===b*q||Math.abs(a*p-b*q)>20); const A=a*p, B=b*q; const w=A>B?'민지':'소라'; const d=Math.abs(A-B); const ans=`${w}, ${d}개`; const o=w==='민지'?'소라':'민지';
+  return MZ(P('rami',`종이학을 민지는 매일 ${a}개씩 ${p}일 동안, 소라는 매일 ${b}개씩 ${q}일 동안 접었어요. 누가 몇 개 더 많이 접었을까요?`,`민지는 ${nativeCount(a)} 개씩 ${sino(p)} 일, 소라는 ${nativeCount(b)} 개씩 ${sino(q)} 일 접었어요. 누가 몇 개 더 많이 접었을까요?`,eq(`${a}×${p}  ·  ${b}×${q}`,true),ans,shuffle([ans,`${o}, ${d}개`,`${w}, ${A+B}개`]),{hint:'두 사람이 접은 수를 곱셈으로 구해 비교해요',text:true}),[[`${o}, ${d}개`,'G2-15'],[`${w}, ${A+B}개`,'N1-03']]); };
+T.twoBags=()=>{ const a=rnd(2,7), b=rnd(2,7), p=pick([3,4,5]), q=pick([6,7,8]); const ans=a*p+b*q; return MZ(P('halmi',`도넛은 한 봉지에 ${p}개씩, 쿠키는 한 봉지에 ${q}개씩 들어 있어요. 도넛 ${a}봉지와 쿠키 ${b}봉지를 샀다면 모두 몇 개일까요?`,`도넛 ${nativeCount(p)} 개씩 ${nativeCount(a)} 봉지, 쿠키 ${nativeCount(q)} 개씩 ${nativeCount(b)} 봉지. 모두 몇 개일까요?`,eq(`${p}×${a} + ${q}×${b}`,true),ans,shuffle([...new Set([ans,a*q+b*p,ans+p,ans-q,ans+q])].filter(v=>v>0).slice(0,3)),{hint:'따로 곱한 다음 더해요'}),[[a*q+b*p,'N2-09']]); };
+T.moreBy=()=>{ const a=rnd(3,9), b=rnd(3,9); const ans=a; return MZ(P('cheong',`${a} × ${b}는 ${a} × ${b-1}보다 얼마만큼 더 클까요?`.replace(/(\d) × (\d)는/,(m,x,y)=>`${x} × ${y}${pt(+y,'은','는')}`),`${sino(a)} 곱하기 ${sino(b)}는 ${sino(a)} 곱하기 ${sino(b-1)}보다 얼마나 더 클까요?`,eq(`${a}×${b}  ·  ${a}×${b-1}`,true),ans,shuffle([ans,1,b===a?a+1:b]),{hint:`${a}단은 ${a}씩 커져요`}),[[1,'N2-09'],[b,'N2-09']]); };
+T.evenBetween=()=>{ const lo=rnd(2,6)*10, hi=lo+pick([10,20]); const ans=(hi-lo)/2-1; return MZ(P('doto',`${lo}보다 크고 ${hi}보다 작은 짝수는 모두 몇 개일까요?`,`${sino(lo)}보다 크고 ${sino(hi)}보다 작은 짝수는 몇 개일까요?`,seq([lo,'…',hi]),ans,shuffle([ans,ans+1,ans+2]),{hint:`${lo}와 ${hi}는 빼고 세요`}),[[ans+1,'N1-07'],[ans+2,'N1-07']]); };
+"""
 for _a,_b in [
   ("51:['1단과 0의 곱','1과 0의 곱'],\n};", "51:['1단과 0의 곱','1과 0의 곱'],52:['짝수와 홀수','짝수·홀수'],53:['바꾸어 더해도 같아요','덧셈의 교환'],\n};"),
   ("const chapterOf = ep => ep<=17?1:ep<=34?2:3;", "const chapterOf = ep => ep===52?1:ep===53?2:ep<=17?1:ep<=34?2:3;"),
@@ -563,7 +578,7 @@ for _a,_b in [
   ("const [lo,hi]=CHAPTERS[c].eps; let done=0; for(let e=lo;e<=hi;e++) if(best['EP'+e]!=null) done++;", "let done=0; for(const e of EP_ORDER[c]) if(best['EP'+e]!=null) done++;"),
   ("에피소드 ${done}/17 완료", "에피소드 ${done}/${EP_ORDER[c].length} 완료"),
   ("const G = {\n", _T52+"const G = {\n"),
-  (" 51:[...N(5,T.one)", " 52:[...N(6,T.evenOdd),...N(4,T.evenOddBig)],\n 53:[...N(6,T.swapAdd),...N(4,T.addEq(1,4,6,9,13))],\n 51:[...N(5,T.one)"),
+  (" 51:[...N(5,T.one)", " 52:[...N(6,T.evenOdd),...N(4,T.evenOddBig),T.evenBetween],\n 53:[...N(6,T.swapAdd),...N(4,T.addEq(1,4,6,9,13))],\n 51:[...N(5,T.one)"),
 ]:
     assert h.count(_a)==1, (_a, h.count(_a)); h = h.replace(_a,_b)
 _a="const [lo,hi]=CHAPTERS[ch].eps; const fs=[]; for(let e=lo;e<=hi;e++) fs.push(...G[e]);"
@@ -601,12 +616,12 @@ for _a,_b in [
   ("const chapterOf = ep => ep===52?1:ep===53?2:", "const chapterOf = ep => (ep===52||ep===54)?1:ep===53?2:"),
   ("1:[...[...Array(17)].map((_,i)=>i+1),52]", "1:[1,2,3,4,54,5,6,7,8,9,10,11,12,13,14,15,16,17,52]"),
   ("42,39,43", "42,39,55,43"),
-  ("const G = {\n", _T54+"const G = {\n"),
-  (" 52:[...N(6,T.evenOdd)", " 54:[...N(3,T.fbBack),...N(3,T.fbTotal),...N(2,T.fbBehind),...N(2,T.fbBetween)],\n 55:[...N(3,T.skip4c),...N(2,T.skipK),...N(2,T.cmp4),...N(2,T.val4),T.bundle4],\n 52:[...N(6,T.evenOdd)"),
+  ("const G = {\n", _T54+_T7+"const G = {\n"),
+  (" 52:[...N(6,T.evenOdd)", " 54:[...N(3,T.fbBack),...N(3,T.fbTotal),...N(2,T.fbBehind),...N(2,T.fbBetween)],\n 55:[...N(3,T.skip4c),...N(2,T.skipK),...N(2,T.cmp4),...N(2,T.val4),T.bundle4,T.bank4],\n 52:[...N(6,T.evenOdd)"),
 ]:
     assert h.count(_a)==1, (_a, h.count(_a)); h = h.replace(_a,_b)
 import re as _re
-for _ep,_add in [(6,'T.between9'),(17,'T.box2'),(31,'T.lessBox'),(33,'T.bigMinus2'),(39,'T.bundle4,T.val4'),(41,'T.timesAge,T.twoTimes'),(44,'T.ageMore'),(47,'T.wrongAdd6')]:
+for _ep,_add in [(6,'T.between9'),(17,'T.box2'),(31,'T.lessBox'),(33,'T.bigMinus2'),(39,'T.bundle4,T.val4'),(41,'T.timesAge,T.twoTimes'),(44,'T.ageMore'),(47,'T.wrongAdd6'),(6,'T.olderBy'),(39,'T.coin10'),(37,'T.skipBk7'),(32,'T.whoMore2'),(31,'T.sum70'),(49,'T.whoMore9'),(48,'T.twoBags'),(46,'T.moreBy')]:
     _m=_re.search(r'\n  %d:\[(.*?)\],\n'%_ep, h)
     assert _m, _ep
     h=h[:_m.end()-3]+','+_add+h[_m.end()-3:]
