@@ -857,7 +857,16 @@ M2.digits=(cards,slots,render,ok)=>{ const put=Array(slots).fill(null); let cur=
 /* ===== 3-83. 모눈 칠하기·완성하기(늘품이 통권 발문 2위 '그리기·완성하기', 독일 VERA '그려 넣기') =====
    M2.paint(c,r,given,o): given=이미 칠해진 칸(바꿀 수 없음), 누를 때마다 칠/지움. o.check(set) o.wrong(set) o.axis o.center o.sol */
 M2.paint=(c,r,given,opt)=>{ const on=new Set(), G=new Set(given.map(([x,y])=>x+','+y)), u=Math.min(38,Math.floor(300/c));
-  const o={ draw(){ let g=''; for(let y=0;y<r;y++) for(let x=0;x<c;x++){ const k=x+','+y, fix=G.has(k), v=on.has(k); g+=`<rect ${fix?'':`data-ma="c${x}_${y}"`} x="${6+x*u}" y="${6+y*u}" width="${u}" height="${u}" fill="${fix?'#F2A65A':v?'#9CC9F0':'#fff'}" stroke="#C9B48E" stroke-width="1" style="${fix?'':'cursor:pointer'}"/>`; }
+  const pieDraw=()=>{ /* 12/20 opt.pie: 한 판(줄)마다 둥근 피자, c조각으로 똑같이 나눔. 조각 = c{x}_{y} */
+    const R=44, per=Math.min(r,3), rows=Math.ceil(r/per), Wd=per*(2*R+16)+8, Hd=rows*(2*R+16)+8; let g='';
+    for(let y=0;y<r;y++){ const cx=8+(y%per)*(2*R+16)+R+8, cy=8+Math.floor(y/per)*(2*R+16)+R+8;
+      g+=`<circle cx="${cx}" cy="${cy}" r="${R+5}" fill="#D9A15B" stroke="#A8692E" stroke-width="2"/>`;
+      for(let x=0;x<c;x++){ const a0=-Math.PI/2+x*2*Math.PI/c, a1=a0+2*Math.PI/c, k=x+','+y, v=on.has(k), fix=G.has(k);
+        const p0=[cx+R*Math.cos(a0),cy+R*Math.sin(a0)], p1=[cx+R*Math.cos(a1),cy+R*Math.sin(a1)];
+        g+=`<path ${fix?'':`data-ma="c${x}_${y}"`} d="M${cx},${cy} L${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${R},${R} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)} Z" fill="${fix?'#F2A65A':v?'#E5533D':'#FBE3A1'}" stroke="#A8692E" stroke-width="2" style="${fix?'':'cursor:pointer'}"/>`;
+        if(!v){ const am=(a0+a1)/2; g+=`<circle cx="${(cx+R*.6*Math.cos(am)).toFixed(1)}" cy="${(cy+R*.6*Math.sin(am)).toFixed(1)}" r="${c>4?4:5}" fill="#E07A5F" opacity=".55" pointer-events="none"/>`; } } }
+    return `<svg viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" style="max-width:100%;display:block;margin:auto;box-shadow:none;touch-action:manipulation">${g}</svg><div style="font-size:.88rem;color:#8A6A4A">${opt.tip||'조각을 누르면 칠해지고, 다시 누르면 지워져요.'} (칠한 조각 ${on.size}개)</div>`; };
+  const o={ draw(){ if(opt.pie) return pieDraw(); let g=''; for(let y=0;y<r;y++) for(let x=0;x<c;x++){ const k=x+','+y, fix=G.has(k), v=on.has(k); g+=`<rect ${fix?'':`data-ma="c${x}_${y}"`} x="${6+x*u}" y="${6+y*u}" width="${u}" height="${u}" fill="${fix?'#F2A65A':v?'#9CC9F0':'#fff'}" stroke="#C9B48E" stroke-width="1" style="${fix?'':'cursor:pointer'}"/>`; }
       if(opt.axis!=null) g+=`<line x1="${6+opt.axis*u}" y1="0" x2="${6+opt.axis*u}" y2="${12+r*u}" stroke="#C2412F" stroke-width="3" stroke-dasharray="6 4"/>`;
       if(opt.center) g+=`<circle cx="${6+opt.center[0]*u}" cy="${6+opt.center[1]*u}" r="5" fill="#C2412F"/>`;
       return `<svg viewBox="0 0 ${12+c*u} ${12+r*u}" width="${12+c*u}" style="max-width:100%;display:block;margin:auto;box-shadow:none;touch-action:manipulation">${g}</svg><div style="font-size:.88rem;color:#8A6A4A">${opt.tip||'칸을 누르면 칠해지고, 다시 누르면 지워져요.'} (칠한 칸 ${on.size}개)</div>`; },
@@ -977,7 +986,7 @@ M2.compass=(pts,lens,ok,wrongOf,extra)=>{ let at=null, L=null, drawn=false; cons
     return m2q(`${kind}하여 ${place}의 자리까지 나타내면 ${R}이 되는 수를 모두 찾아 ○표 하세요.`,kind==='반올림'?'구하려는 자리 바로 아래 자리 숫자가 0~4이면 버리고, 5~9이면 올려요.':kind==='올림'?'구하려는 자리 아래 수가 0이 아니면 올려요. 아래 수가 모두 0이면 그대로예요.':'구하려는 자리 아래 수를 모두 0으로 버려요.',m,good.map(i=>nums[i]).join(', '),{'5에서 올리는 것과 경계를 헷갈렸어요':'N5-14','올림·버림의 경계를 헷갈렸어요':'N6-10','아닌 것에도 ○ 표 했어요':null,'빠뜨린 것이 있어요':null}); };
   /* ⑦ 5학년 (자연수) ÷ (자연수)의 몫을 분수로: 피자 a판을 b명이 — 한 판을 통째로(1), 한 조각만(b분의 1) */
   X.pizza=()=>{ const b=pick([3,4,5,6]), a=rnd(2,b-1); const sol=[]; for(let y=0;y<a;y++) sol.push([0,y]);
-    const m=M2.paint(b,a,[],{tip:'한 줄이 피자 한 판이에요(똑같이 '+b+'조각). 칸을 누르면 칠해져요.',check:s=>s.size===a,wrong:s=>s.size===b?'피자 한 판을 통째로 한 명 몫으로 봤어요':s.size===1?'한 판에서 한 조각만 칠했어요':'칠한 조각 수가 맞지 않아요',sol});
+    const m=M2.paint(b,a,[],{pie:true,tip:'피자 한 판은 똑같이 '+b+'조각이에요. 조각을 누르면 칠해져요.',check:s=>s.size===a,wrong:s=>s.size===b?'피자 한 판을 통째로 한 명 몫으로 봤어요':s.size===1?'한 판에서 한 조각만 칠했어요':'칠한 조각 수가 맞지 않아요',sol});
     return m2q(`피자 ${a}판을 ${b}명이 똑같이 나누어 먹어요. 한 명이 먹는 양만큼 칠해 보세요.`,`한 판을 ${b}조각으로 나누면 한 명은 판마다 1조각씩 먹어요. 그래서 ${a} ÷ ${b} = ${fr(a,b)}예요.`,m,`${fr(a,b)}판 (${a}조각)`,{'피자 한 판을 통째로 한 명 몫으로 봤어요':'N3-01','한 판에서 한 조각만 칠했어요':'N3-39','칠한 조각 수가 맞지 않아요':null}); };
   /* ⑧ 5학년 늘어나는 모양의 규칙: 계단 1, 3, 6, … 다음 — 늘어나는 수를 그대로(+2) 두는 오개념 */
   X.stairs=()=>{ const n=pick([4,5]); const tri=k=>k*(k+1)/2; let vis='<div style="display:flex;gap:14px;align-items:flex-end;justify-content:center">'; for(let k=1;k<n;k++){ let g=''; for(let i=0;i<k;i++) for(let j=0;j<=i;j++) g+=`<rect x="${2+j*12}" y="${2+(k-1-i+0)*12}" width="12" height="12" fill="#F2A65A" stroke="#7A4A1E"/>`; vis+=`<div style="text-align:center;font-size:.85rem"><svg viewBox="0 0 ${4+k*12} ${4+k*12}" width="${4+k*12}" style="box-shadow:none;display:block;margin:auto">${g}</svg>${['','첫','둘','셋','넷'][k]}째</div>`; } vis+='</div>';
